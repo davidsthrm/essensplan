@@ -10,8 +10,8 @@ import { adminDb, allRows, householdFromArgs } from "./lib/db";
  * that number and unit. Recipes for persons and recipes without a printed line are left as
  * they are.
  *
- *   npm run import:servings-units -- "Zuhause"            show what would change
- *   npm run import:servings-units -- "Zuhause" --apply    change it
+ *   npm run import:servings-units -- "Muster"            show what would change
+ *   npm run import:servings-units -- "Muster" --apply    change it
  */
 
 const db = adminDb();

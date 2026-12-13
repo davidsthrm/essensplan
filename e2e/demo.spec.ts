@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { test } from "@playwright/test";
-import { resetLibrary, signIn } from "./fixtures";
+import { test, type Page } from "@playwright/test";
+import { nameTestCook, resetLibrary, signIn, useSeedLibrary } from "./fixtures";
 
 // Not a test of behaviour: records the frames of the README's demo loop, an empty week
-// planned with one tap and its shopping notes, on the tests' made-up cookbook. Run with
+// planned with one tap and its shopping notes, on the seed's recipes, as Alex of the Musters.
+// The made-up cookbook and the test user's name come back afterwards. Run with
 // `npm run e2e:look -- e2e/demo.spec.ts --project tablet-landscape`, then
 // `python3 docs/assets/make_demo.py`.
 const WEEK = "2027-03-01";
@@ -11,7 +12,17 @@ const FRAMES = "test-results/demo";
 
 test("demo loop @look", async ({ page }, info) => {
   test.skip(info.project.name !== "tablet-landscape", "recorded on an iPad held across");
-  await resetLibrary();
+  await useSeedLibrary();
+  const name = await nameTestCook("Alex");
+  try {
+    await record(page);
+  } finally {
+    await nameTestCook(name);
+    await resetLibrary();
+  }
+});
+
+async function record(page: Page): Promise<void> {
   await signIn(page);
   await page.goto(`/woche?w=${WEEK}`);
   // An empty week to start from: a plan left by another run is cleared first.
@@ -45,4 +56,4 @@ test("demo loop @look", async ({ page }, info) => {
 
   await cdp.send("Page.stopScreencast");
   writeFileSync(`${FRAMES}/frames.json`, JSON.stringify(frames));
-});
+}

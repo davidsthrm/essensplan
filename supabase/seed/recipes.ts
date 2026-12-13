@@ -294,7 +294,7 @@ function everyday(
 }
 
 /**
- * Ten everyday dishes, so that a new household can plan a whole week from the seed: the week
+ * Twelve everyday dishes, so that a new household can plan a whole week from the seed: the week
  * suggests no recipe twice. Written for this repository, ingredients only.
  */
 // prettier-ignore
@@ -404,6 +404,26 @@ export const everydayRecipes: EverydayRecipe[] = [
     line("1 Brot", "brot", 1, "Stück"),
     line("1 TL Oregano", "oregano", 1, "TL"),
     line("Salz", "salz"),
+  ]),
+  everyday("haehnchen-wraps", "Hähnchen-Wraps", "poultry", 25, ["hauptgericht", "fleisch", "haehnchen", "schnell"], [
+    line("1 Packung Tortilla-Wraps", "wraps", 1, "Packung"),
+    line("400 g Hähnchenbrust", "haehnchenbrust", 400, "g"),
+    line("½ Eisbergsalat", "eisbergsalat", 0.5, "Stück"),
+    line("2 Tomaten", "tomaten", 2, "Stück"),
+    line("½ Gurke", "gurken", 0.5, "Stück"),
+    line("200 g saure Sahne", "saure-sahne", 200, "g"),
+    line("1 TL Paprikapulver", "paprikapulver", 1, "TL"),
+    line("1 EL Öl", "oel", 1, "EL"),
+    line("Salz", "salz"),
+  ]),
+  everyday("gemuese-quesadillas", "Gemüse-Quesadillas", "vegetarian", 20, ["hauptgericht", "vegetarisch", "kaese", "schnell"], [
+    line("1 Packung Tortilla-Wraps", "wraps", 1, "Packung"),
+    line("1 Dose Mais", "mais", 1, "Dose"),
+    line("1 Dose Kidneybohnen", "kidneybohnen", 1, "Dose"),
+    line("1 rote Paprika", "paprika", 1, "Stück"),
+    line("3 Frühlingszwiebeln", "fruehlingszwiebeln", 3, "Stück"),
+    line("200 g geriebener Käse", "reibekaese", 200, "g"),
+    line("200 g Crème fraîche", "creme-fraiche", 200, "g"),
   ]),
 ];
 

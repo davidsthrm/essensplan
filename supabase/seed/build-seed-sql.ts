@@ -75,7 +75,7 @@ export function buildSeedSql(): string {
     insert(
       "household",
       ["id", "name", "default_servings", "shopping_weekday"],
-      [[household, "Zuhause", 4, 1]],
+      [[household, "Muster", 4, 1]],
     ),
     insert(
       "shop",

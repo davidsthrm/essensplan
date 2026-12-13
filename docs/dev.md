@@ -79,7 +79,7 @@ They go into `.env.local` (copy `.env.example`). Every `.env*` file except the e
 
 Every page of the running app (`npm run dev`) reads and writes a hosted Supabase project:
 there is no local Supabase in this setup. Make one on the free plan, apply the migrations
-and the seed (the catalog and 15 recipes written for this repository, enough to plan a
+and the seed (the catalog and 17 recipes written for this repository, enough to plan a
 week), create the first user and give it the household; the steps are in
 [DEPLOYMENT.md](DEPLOYMENT.md#first-setup-of-the-supabase-project). Then:
 
@@ -114,16 +114,18 @@ rules the work follows.
 
 ## README images
 
-The README's answer line counts the family's own database, in its backup of 9 December 2026:
-weeks with planned meals, lunch and dinner slots filled, recipes in the library. This copy
-holds none of that data.
+The README's answer line comes from the family's own database, in its backup of 9 December
+2026: every week from 19 October 2026 on has planned meals, 8 weeks in a row, with 106 of
+their 112 lunch and dinner slots filled, from a library of 1,430 recipes. This copy holds none
+of that data.
 
-`docs/assets/demo.gif` is recorded on the tests' own project, with its made-up cookbook:
+`docs/assets/demo.gif` is recorded on the tests' own project, with the seed's recipes in
+place of its made-up cookbook and the test user named Alex; both come back afterwards:
 `npm run e2e:look -- e2e/demo.spec.ts --project tablet-landscape`, then
 `python3 docs/assets/make_demo.py`.
 
 `python3 docs/assets/make_assets.py` redraws the hero and the sketch of the app's parts in
-light and dark; the hero shows the invented sample week and its Monday note. Text is Geist, drawn as outlines
+light and dark; the hero holds a few dishes of the invented sample week and lines of its Monday note. Text is Geist, drawn as outlines
 (`docs/assets/fonts/`, SIL Open Font License 1.1). The social preview `hero-light.png` is
 the light hero rendered by headless Chrome:
 

@@ -112,61 +112,71 @@ def fits(s: str, size: float, room: float) -> None:
 
 
 # ---------------------------------------------------------------- hero: a week board becomes one list
-WEEK = [  # (day, lunch, dinner): the sample week of the fixtures; None: nobody eats at home
-    ("mon", "leftovers", "supper"), ("tue", None, "tomatoes"), ("wed", "pasta", "sausage"),
-    ("thu", "skipped", "prawns"), ("fri", "soup", "toast"), ("sat", "curry", None),
-    ("sun", "chicken", "apple cake"),
-]
-LIST = [("vegetables", ["spring onions", "ginger", "2 carrots"]), ("tins", ["400 ml coconut milk"]),
-        ("dairy", ["200 ml cream", "200 g yoghurt"])]
+# A few dishes of the sample week (tests/fixtures/sample-week) by cell, (column, row); the
+# other cells are scribbles. The list holds lines of its Monday note.
+WORDS = {(2, 0): "pasta", (4, 0): "soup", (5, 0): "curry", (6, 0): "chicken"}
+LIST = ["2 carrots", "ginger", "coconut milk"]
+
+
+def scribble(s: Sketch, x: float, y: float, w: float, stroke: str) -> str:
+    """A line of handwriting nobody needs to read."""
+    pts, k = [], 0
+    while k * 9 <= w:
+        pts.append((x + k * 9 + s._j(1.5), y + (3.5 if k % 2 else -3.5) + s._j(1.5)))
+        k += 1
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}" + "".join(
+        f" Q{(a[0] + b[0]) / 2:.1f} {b[1] * 1.0:.1f} {b[0]:.1f} {b[1]:.1f}" for a, b in zip(pts, pts[1:]))
+    return (f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="2" stroke-linecap="round" '
+            f'stroke-linejoin="round"/>')
 
 
 def hero(t: dict) -> str:
     W, H, L, R = 1280, 640, 96, 1184
     s = Sketch(seed=5)
     body = [
-        text("essensplan", L, 92, 24, t["quiet"]),
-        text("can a family plan a week", L, 168, 56, t["ink"]),
-        text("of meals in five minutes?", L, 234, 56, t["ink"]),
-        text("all about planning, shopping and one fridge.", L, 282, 26, t["quiet"]),
+        text("can a family plan a week", L, 150, 60, t["ink"]),
+        text("of meals in five minutes?", L, 222, 60, t["ink"]),
     ]
     # the week board: seven days, lunch above dinner
-    cw, ch, top = 94, 62, 410
-    for i, (day, *meals) in enumerate(WEEK):
-        x = L + i * cw
-        body.append(text(day, x + cw / 2, top - 16, 17, t["quiet"], "middle"))
-        for j, meal in enumerate(meals):
-            label = meal or "away"
-            color = t["quiet"] if label in ("away", "skipped") else t["ink"]
-            fits(label, 16, cw - 12)
-            body.append(text(label, x + cw / 2, top + j * ch + ch / 2 + 6, 16, color, "middle"))
+    cw, ch, top = 100, 74, 340
+    body.append(fill(t, L, top, 7 * cw, 2 * ch))
+    for col in range(7):
+        for row in range(2):
+            x, y = L + col * cw, top + row * ch
+            word = WORDS.get((col, row))
+            if word:
+                fits(word, 18, cw - 16)
+                body.append(text(word, x + cw / 2, y + ch / 2 + 6, 18, t["ink"], "middle"))
+            else:
+                body.append(scribble(s, x + 22, y + ch / 2, cw - 44 - 12 * ((col + row) % 3), t["quiet"]))
     right = L + 7 * cw
-    body.insert(4, fill(t, L, top, 7 * cw, 2 * ch))
     for k in range(8):
         body.append(s.line(L + k * cw, top, L + k * cw, top + 2 * ch, t["accent_line"]))
     for k in range(3):
         body.append(s.line(L, top + k * ch, right, top + k * ch, t["accent_line"]))
-    # one list, sorted by the sections of the shop
-    lx, ly, lw, lh = 900, 326, R - 900, 284
+    # one list for the errand, two lines ticked off
+    lx, ly, lw, lh = 930, 300, R - 930, 300
     body.append(s.arrow(right + 24, top + ch, lx - 24, top + ch, t["ink"]))
     body.append(fill(t, lx, ly, lw, lh))
     body.append(s.box(lx, ly, lw, lh, t["accent_line"]))
-    y = ly + 40
-    body.append(text("supermarket, monday", lx + 24, y, 19, t["ink"]))
-    for section, lines in LIST:
-        y += 30
-        body.append(text(section, lx + 24, y, 16, t["quiet"]))
-        for line in lines:
-            y += 22
-            fits(line, 18, lw - 64)
-            body.append(text(line, lx + 44, y, 18, t["ink"]))
-    assert y < ly + lh - 10
+    for i in range(6):
+        y = ly + 48 + i * 42
+        body.append(f'<rect x="{lx + 26}" y="{y - 14}" width="16" height="16" rx="2" fill="none" '
+                    f'stroke="{t["ink"]}" stroke-width="2"/>')
+        if i < 2:
+            body.append(s.line(lx + 26, y - 8, lx + 33, y + 2, t["ink"], rough=0.5)
+                        + s.line(lx + 33, y + 2, lx + 46, y - 20, t["ink"], rough=0.5))
+        if i < len(LIST):
+            fits(LIST[i], 19, lw - 80)
+            body.append(text(LIST[i], lx + 58, y + 1, 19, t["quiet"] if i < 2 else t["ink"]))
+        else:
+            body.append(scribble(s, lx + 62, y - 6, 110 + 30 * (i % 2), t["quiet"]))
     return svg(W, H, body, t["paper"], "can a family plan a week of meals in five minutes?")
 
 
 # ---------------------------------------------------------------- hand-drawn: the parts of the app
 def system(t: dict) -> str:
-    W, H = 1280, 720
+    W, H = 1280, 670
     s = Sketch(seed=11)
     body = []
 
@@ -211,17 +221,14 @@ def system(t: dict) -> str:
     body.append(s.arrow(xn, by, xn, cy + chh + 8, ink))
     label("not bought: a later note", (xs + xn) / 2, by + 26)
 
-    # below: who shares it, what it learns, what is still to build
+    # below: who shares it and what it learns
     bty, bth = 540, 100
-    house = node(30, bty, 450, bth, "household", "invite link, live on every phone and ipad", ink)
-    stats = node(600, bty, 300, bth, "statistics", "how the family eats and shops", ink)
-    receipt = node(990, bty, 260, bth, "receipt photo", "next, not built yet", quiet, dash=True)
+    node(30, bty, 450, bth, "household", "invite link, live on every phone and ipad", ink)
+    node(700, bty, 300, bth, "statistics", "how the family eats and shops", ink)
     for x in (165, 485):
         body.append(s.line(x, cy + chh + 8, x, bty - 8, quiet))
-    body.append(s.arrow(590, cy + chh + 8, 680, bty - 8, ink))
-    body.append(s.arrow(1180, cy + chh + 8, 1180, bty - 8, quiet, dash=True))
-    body.append(s.arrow(990 - 8, bty + bth / 2, 900 + 8, bty + bth / 2, quiet, dash=True))
-    body.append(text("dashed: specified, not built yet", 30, 690, 17, quiet))
+    body.append(s.arrow(590, cy + chh + 8, 770, bty - 8, ink))
+    body.append(s.arrow(1200, cy + chh + 8, 1010, bty - 8, ink))
     return svg(W, H, body, t["paper"], "the parts of essensplan and how they connect")
 
 

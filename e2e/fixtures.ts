@@ -4,6 +4,7 @@ import sharp from "sharp";
 import type { Database } from "../src/server/supabase/database.types";
 import { TABLET_COOKIE } from "../src/lib/tablet";
 import { seedCatalog } from "../supabase/seed/catalog";
+import { libraryRecipes } from "../supabase/seed/recipes";
 
 /**
  * Known starting state for the browser tests, in the separate test household: one recipe that
@@ -563,6 +564,105 @@ export async function resetLibrary(): Promise<void> {
     },
   ]);
   if (photos.error) throw new Error(`create photos: ${photos.error.message}`);
+}
+
+/**
+ * The seed's recipes in place of the made-up cookbook, for the README's demo loop. A line
+ * that stands in for another ("oder …") is left out. `resetLibrary` brings the cookbook back.
+ */
+export async function useSeedLibrary(): Promise<void> {
+  const household = await testHousehold();
+  await clearRecipes(household);
+  const recipes = check(
+    await db
+      .from("recipe")
+      .insert(
+        libraryRecipes.map((r) => ({
+          household_id: household,
+          title: r.title,
+          source_book: r.sourceBook,
+          servings_min: r.servings.min,
+          servings_max: r.servings.max,
+          servings_unit: r.servings.unit,
+          prep_minutes: r.prepMinutes,
+          protein_type: r.proteinType,
+          status: "approved" as const,
+        })),
+      )
+      .select("id, title"),
+    "create seed library",
+  );
+  const idOf = new Map(recipes.map((recipe) => [recipe.title, recipe.id]));
+  const tags = check(
+    await db.from("tag").select("id, key").eq("household_id", household).not("key", "is", null),
+    "load tags",
+  );
+  const tagOf = new Map(tags.map((tag) => [tag.key, tag.id]));
+  const tagged = await db.from("recipe_tag").insert(
+    libraryRecipes.flatMap((r) =>
+      r.tagIds
+        .filter((key) => tagOf.has(key))
+        .map((key) => ({
+          household_id: household,
+          recipe_id: idOf.get(r.title)!,
+          tag_id: tagOf.get(key)!,
+        })),
+    ),
+  );
+  if (tagged.error) throw new Error(`tag seed library: ${tagged.error.message}`);
+  const catalog = check(
+    await db.from("ingredient").select("id, name").eq("household_id", household),
+    "load catalog",
+  );
+  const nameOf = new Map(
+    seedCatalog.ingredients.map((ingredient) => [ingredient.id, ingredient.name]),
+  );
+  const lines = libraryRecipes.flatMap((r) =>
+    r.ingredients
+      .filter((line) => line.alternativeTo === null)
+      .map((line, position) => {
+        const name = nameOf.get(line.ingredientId!);
+        const ingredient = catalog.find((entry) => entry.name === name);
+        if (!ingredient) throw new Error(`${r.id}: ${name} is not in the test catalog`);
+        return {
+          household_id: household,
+          recipe_id: idOf.get(r.title)!,
+          position,
+          ingredient_id: ingredient.id,
+          quantity: line.quantity,
+          quantity_max: line.quantityMax,
+          unit: line.unit,
+          is_approximate: line.approximate,
+          is_optional: line.optional,
+          secondary_quantity: line.secondary?.quantity ?? null,
+          secondary_unit: line.secondary?.unit ?? null,
+          secondary_scope: line.secondary?.scope ?? null,
+          original_text: line.originalText,
+          note: line.note,
+        };
+      }),
+  );
+  const stored = await db.from("recipe_ingredient").insert(lines);
+  if (stored.error) throw new Error(`create seed lines: ${stored.error.message}`);
+}
+
+/** Gives the test user another name and returns the one it had. */
+export async function nameTestCook(name: string | null): Promise<string | null> {
+  const household = await testHousehold();
+  const members = check(
+    await db.from("household_member").select("user_id, display_name").eq("household_id", household),
+    "load members",
+  );
+  const users = await Promise.all(members.map((m) => db.auth.admin.getUserById(m.user_id)));
+  const me = members.find((_, at) => users[at].data.user?.email === process.env.E2E_EMAIL);
+  if (!me) throw new Error("test user not found");
+  const renamed = await db
+    .from("household_member")
+    .update({ display_name: name })
+    .eq("household_id", household)
+    .eq("user_id", me.user_id);
+  if (renamed.error) throw new Error(`rename test user: ${renamed.error.message}`);
+  return me.display_name;
 }
 
 /** A day as the app writes it, counted from today. */
