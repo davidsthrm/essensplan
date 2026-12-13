@@ -1,0 +1,41 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files: never commit secrets. Only the example file is tracked.
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# supabase CLI state (also in supabase/.gitignore; Prettier reads only this file)
+/supabase/.branches
+/supabase/.temp
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# Sample photos (private, never commit)
+samples/
+
+# Backups of the hosted database and photos (docs/DEPLOYMENT.md)
+/backup/
+*.dump
+
+# Claude Code: settings, skills and worktrees of this machine (the agents in .claude/ are committed)
+/.claude/settings.local.json
+/.claude/skills/
+/.claude/worktrees/

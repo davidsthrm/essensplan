@@ -1,0 +1,85 @@
+{
+  "description": "The reference list for the invented week, written the way a household writes it by hand: shop by shop, in blocks by aisle, quantities only where they matter. Acceptance-test expectation. `raw` is the line as written. `name`, `quantity`, `unit` and `note` are its reading. Groups are the blocks; `inferredAisle` names the aisle a block stands for.",
+  "source": null,
+  "week": "2026-10-12",
+  "shops": [
+    {
+      "label": "Aldi",
+      "shop": "Aldi",
+      "groups": [
+        {
+          "inferredAisle": "Obst & Gemüse",
+          "lines": [
+            { "raw": "Frühl.zwiebeln", "name": "Frühlingszwiebeln", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Ingwer", "name": "Ingwer", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "2 Karotten", "name": "Karotten", "quantity": 2, "unit": "Stück", "note": null, "reading": null },
+            { "raw": "8 Tomaten", "name": "Tomaten", "quantity": 8, "unit": "Stück", "note": null, "reading": null },
+            { "raw": "kl. Tomaten", "name": "kleine Tomaten", "quantity": null, "unit": null, "note": null, "reading": "'kl.' read as 'kleine'. A separate line from '8 Tomaten', so a different product." },
+            { "raw": "Bananen", "name": "Bananen", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Konserven",
+          "lines": [
+            { "raw": "Ananas-Dose", "name": "Ananas (Dose)", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Kokosmilch", "name": "Kokosmilch", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Pesto", "name": "Pesto", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Gewürzgurken", "name": "Gewürzgurken", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Brot & Backwaren",
+          "lines": [
+            { "raw": "Toast", "name": "Toast", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Kühlregal",
+          "lines": [
+            { "raw": "Sahne", "name": "Sahne", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "H-Sahne", "name": "H-Sahne", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Naturjoghurt", "name": "Naturjoghurt", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Gouda-Scheiben", "name": "Gouda (Scheiben)", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Fisch",
+          "lines": [
+            { "raw": "2x Garnelen", "name": "Garnelen", "quantity": 2, "unit": "Packung", "note": null, "reading": "Written '2x'. 'Packung' is inferred." }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "EC",
+      "shop": "E-Center",
+      "groups": [
+        {
+          "inferredAisle": "Molkerei",
+          "lines": [
+            { "raw": "Butter", "name": "Butter", "quantity": null, "unit": null, "note": null, "reading": null },
+            { "raw": "Milch", "name": "Milch", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Fleisch & Wurst",
+          "lines": [
+            { "raw": "Lyoner", "name": "Lyoner", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Brot & Backwaren",
+          "lines": [
+            { "raw": "Brot", "name": "Brot", "quantity": null, "unit": null, "note": null, "reading": null }
+          ]
+        },
+        {
+          "inferredAisle": "Eier",
+          "lines": [
+            { "raw": "10 Eier", "name": "Eier", "quantity": 10, "unit": "Stück", "note": null, "reading": null }
+          ]
+        }
+      ]
+    }
+  ]
+}

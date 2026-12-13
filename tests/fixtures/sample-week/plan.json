@@ -1,0 +1,168 @@
+{
+  "description": "An invented week of the placeholder household, written like a handwritten meal plan on the fridge. Acceptance-test input. `text` is kept as written. `kind` and `sampleRecipe` are interpretations and carry their basis.",
+  "source": null,
+  "weekStart": "2026-10-12",
+  "weekStartBasis": "The plan shows weekday and day number only (Mo 12 ... So 18). Month and year are those of the week it was written for.",
+  "mealBasis": "Each day has two lines. Upper line = lunch, lower line = dinner.",
+  "kinds": {
+    "dish": "Something that is cooked or prepared. Needs a recipe or quick meal to produce shopping list lines.",
+    "leftovers": "Leftovers of another meal.",
+    "away": "Eaten somewhere else.",
+    "event": "Activity instead of a planned meal.",
+    "skipped": "Slot deliberately left empty."
+  },
+  "slots": [
+    {
+      "date": "2026-10-12",
+      "weekday": "Mo",
+      "meal": "lunch",
+      "text": "Reste",
+      "kind": "leftovers",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": "No source meal is named. As the first slot of the week it can only refer to a meal of the previous week."
+    },
+    {
+      "date": "2026-10-12",
+      "weekday": "Mo",
+      "meal": "dinner",
+      "text": "Abendbrot",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-13",
+      "weekday": "Di",
+      "meal": "lunch",
+      "text": "Bei Nachbarn",
+      "kind": "away",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-13",
+      "weekday": "Di",
+      "meal": "dinner",
+      "text": "Tomatensalat",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-14",
+      "weekday": "Mi",
+      "meal": "lunch",
+      "text": "Nudeln mit Pesto",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-14",
+      "weekday": "Mi",
+      "meal": "dinner",
+      "text": "Wurstsalat",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-15",
+      "weekday": "Do",
+      "meal": "lunch",
+      "text": "∅",
+      "kind": "skipped",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-15",
+      "weekday": "Do",
+      "meal": "dinner",
+      "text": "Garnelenpfanne",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-16",
+      "weekday": "Fr",
+      "meal": "lunch",
+      "text": "Kartoffelsuppe",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-16",
+      "weekday": "Fr",
+      "meal": "dinner",
+      "text": "Toast Hawaii",
+      "kind": "dish",
+      "replaced": {
+        "text": "Käsetoast"
+      },
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-17",
+      "weekday": "Sa",
+      "meal": "lunch",
+      "text": "Linsencurry",
+      "kind": "dish",
+      "replaced": {
+        "text": "Gemüsestrudel"
+      },
+      "sampleRecipe": {
+        "id": "sample-3",
+        "basis": "The printed title is 'Linsencurry mit Karotten'; the plan shortens it."
+      },
+      "notes": null
+    },
+    {
+      "date": "2026-10-17",
+      "weekday": "Sa",
+      "meal": "dinner",
+      "text": "Kino + Pizza",
+      "kind": "event",
+      "replaced": null,
+      "sampleRecipe": null,
+      "notes": null
+    },
+    {
+      "date": "2026-10-18",
+      "weekday": "So",
+      "meal": "lunch",
+      "text": "Hähnchen m. Pilzrahm & Reis",
+      "kind": "dish",
+      "replaced": null,
+      "sampleRecipe": {
+        "id": "sample-1",
+        "basis": "The printed title is 'Hähnchenschenkel in Pilzrahm mit Reis'; the plan shortens it."
+      },
+      "notes": null
+    },
+    {
+      "date": "2026-10-18",
+      "weekday": "So",
+      "meal": "dinner",
+      "text": "Apfelkuchen",
+      "kind": "dish",
+      "replaced": {
+        "text": "Waffeln"
+      },
+      "sampleRecipe": null,
+      "notes": null
+    }
+  ]
+}

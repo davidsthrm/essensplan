@@ -1,0 +1,5457 @@
+@import "tailwindcss";
+
+/*
+ * Calm and practical: warm paper, dark ink, one green accent. Sized for reading at the
+ * kitchen table and for thumbs. What moves, moves a little: a card lifts under the finger,
+ * a page comes in softly. Nothing depends on it.
+ *
+ * A few things are borrowed from the notes this app replaces: the plan and the lists are
+ * sheets of a pad, a list has ruled lines and a margin, and what ran out at home is
+ * written on a yellow note. Everything else stays plain.
+ */
+@theme {
+  --color-paper: #f7f4ee;
+  --color-surface: #fffdf9;
+  --color-ink: #23211d;
+  --color-muted: #6b665d;
+  --color-line: #ddd6c8;
+  --color-accent: #2f5d50;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e3ece8;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #f6ead0;
+  --color-danger: #a3352a;
+  --color-danger-soft: #f6e1dd;
+
+  /* Paper: the ruled lines of a sheet, its margin, and the yellow of a note. */
+  --color-rule: #dcd4c3;
+  --color-margin: #efcfc9;
+  --color-note: #fbf1c2;
+  --color-note-line: #ecdf9c;
+  --color-note-ink: #6b5a1c;
+
+  /*
+   * One pastel per kind of meal. The same colour marks the kind wherever it shows: on a
+   * recipe card, next to a planned meal, in the week's count and in the goals.
+   */
+  --color-veg: #dce9d9;
+  --color-veg-ink: #3a6344;
+  --color-fish: #d7e5ee;
+  --color-fish-ink: #2f5c77;
+  --color-poultry: #f5e3c8;
+  --color-poultry-ink: #7f5318;
+  --color-meat: #f1d9d5;
+  --color-meat-ink: #86423a;
+  /* Not a kind the week counts, but cakes and desserts get a colour of their own too. */
+  --color-sweet: #eadff0;
+  --color-sweet-ink: #6d4c80;
+
+  /*
+   * One sans-serif family for everything: Figtree, served by the app (`next/font` in the root
+   * layout), in two weights. The household wanted the app not to look like any other app
+   * (22 November 2026); the system's own typeface is what every other app has.
+   */
+  --font-sans: var(--font-figtree), "Avenir Next", system-ui, sans-serif;
+  --font-weight-normal: 500;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
+  /* Headings tighten a little, no more: tight tracking on every heading read as machine-made. */
+  --tracking-tight: -0.01em;
+
+  /*
+   * Five sizes and no others: 26 a title, 19 the name of a dish or a note, 16 the text, 15
+   * what is said beside it, 13 a small label. Tailwind's sizes in use fall onto them
+   * (`text-xl` is a name, `text-3xl` a title). Each is its share of the root, which is 17px
+   * unless an iPhone or iPad says otherwise (see `html` below): the sizes named here are the
+   * ones at 17px.
+   */
+  --text-xs: calc(1rem * 13 / 17);
+  --text-xs--line-height: 1.35;
+  --text-sm: calc(1rem * 15 / 17);
+  --text-sm--line-height: 1.45;
+  --text-base: calc(1rem * 16 / 17);
+  --text-base--line-height: 1.5;
+  --text-lg: calc(1rem * 19 / 17);
+  --text-lg--line-height: 1.3;
+  --text-xl: calc(1rem * 19 / 17);
+  --text-xl--line-height: 1.3;
+  --text-2xl: calc(1rem * 26 / 17);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: calc(1rem * 26 / 17);
+  --text-3xl--line-height: 1.15;
+
+  /*
+   * How things move. Out: in or out of view, fast at first so it answers at once. In-out:
+   * moving on the screen. Drawer: a sheet or a note that slides, as iOS slides its sheets.
+   * Every animation takes one of these; the built-in curves were too weak to read.
+   */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * An iPad, upright or across, an iPad mini upright too, but not a phone held across: wide
+ * enough for two columns and tall enough to plan in them. Decided by the screen, never by
+ * the name of the device.
+ */
+@custom-variant tablet (@media (width >= 46rem) and (height >= 30rem));
+
+/*
+ * The section's colour at the top of a page fades from one section's to the next when a tab
+ * is tapped (24 November 2026). `--section` says which colour; it is plain and
+ * inherited and changes once. `--section-tint` is registered and not inherited, so only the
+ * two layers that draw it (`.app-shell` and the header's strip) fade it and are drawn again
+ * in each frame, not every element of the page.
+ */
+@property --section-tint {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #f7f4ee;
+}
+
+html {
+  font-size: 17px;
+  /* Under the page, the paper: nothing else shows where the page ends. */
+  background: var(--color-paper);
+  /*
+   * An app's page ends where it ends: pulled further at the top or the foot it does not
+   * bounce away from the header, and no pull reloads it. Pinching does not zoom (`AppFeel`
+   * for Safari); a finger still scrolls either way, shelves sideways too.
+   */
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  /* No grey flash over what is tapped: every control answers the press itself (`:active`). */
+  -webkit-tap-highlight-color: transparent;
+  /*
+   * The header stays at the top (`.app-header`): an anchor scrolled to lands below it. On a
+   * phone a field or an anchor near the foot stays clear of the sections' strip there.
+   */
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: var(--screen-foot);
+}
+/*
+ * On an iPhone or an iPad the writing is as large as the device's own text size says
+ * (Settings, "Display & Brightness", "Text Size"): the root takes the system's size for
+ * text, 17px as shipped, and every size and distance is measured in it, so a page grows or
+ * shrinks as a whole. Decided on 25 November 2026: the app does not zoom, so the device's
+ * setting is the one way to larger writing. Only these devices know this font; a Mac's is
+ * 13px, which is why the rule asks for a touch device of Apple's. The typeface itself is set
+ * on `body`.
+ */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+body {
+  /* The page is the paper. */
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.5;
+  /* The strip behind the header reaches the screen's edges without widening it. */
+  overflow-x: clip;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  /* The page reaches the screen's edges (`viewport-fit=cover`); its text stays clear of the
+     notch and the status bar. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/*
+ * Text in a field is never under 16px, or Safari zooms into it: not inside smaller writing,
+ * and not on a device set to a smaller text size. Above that it is as large as the writing
+ * around it. Outside the layers on purpose, so no utility class takes it below.
+ */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+/*
+ * A tap is a tap at once: no wait for a second one that would zoom. And holding a finger on
+ * a control does not select its words or bring up the callout for a link; text that is read
+ * stays selectable.
+ */
+a,
+button,
+summary,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+summary,
+.btn,
+.chip,
+.section-link,
+.segment,
+.capsule > a,
+.tickbox,
+.store-row,
+.map-button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/*
+ * The shared parts are a layer below the utilities, so a place that needs a smaller button or
+ * a narrower field can say so with a utility class.
+ *
+ * Hover is for a mouse or a trackpad only (`(hover: hover) and (pointer: fine)`): on a touch
+ * screen the first tap leaves a hover style standing, so a card stayed lifted after it was
+ * tapped. Tailwind's own `hover:` already asks; the rules here ask themselves.
+ */
+@layer components {
+  /*
+   * Every control is at least 44px tall: comfortable for a thumb. A button is a soft tint of
+   * the ink over whatever it lies on, paper, a card or a yellow note, not a white box with an
+   * edge: with every button outlined, nothing on a screen stood out. The green one does.
+   */
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: rgb(35 33 29 / 0.065);
+    padding: 0 1rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  /* A sign keeps its size where the words are tight: in three narrow buttons it shrank to a speck. */
+  :is(.btn, .chip, .link, .tag-edit) > svg {
+    flex-shrink: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      background: rgb(35 33 29 / 0.1);
+    }
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 4px 12px -6px rgb(47 93 80 / 0.6);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--color-accent) 90%, var(--color-ink));
+    }
+  }
+  /*
+   * A control answers the finger the moment it lands, not when it lifts: it gives a little.
+   * Kept for whoever asked for less motion too; it moves nothing across the screen.
+   */
+  .btn:active:not(:disabled),
+  .chip:active,
+  .section-link:active,
+  .icon-button:active,
+  .heart:active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .btn-danger {
+    color: var(--color-danger);
+  }
+
+  /*
+   * A button whose form is on its way to the server (`SubmitButton`) stays pressed, and
+   * after a moment its words give way to a small ring: the household tapped again and
+   * again when nothing showed that the first tap was taken (October 2026). Half see-through,
+   * as before, it read as "not now".
+   */
+  :is(.btn, .chip, .icon-button)[data-pending] {
+    --busy-ink: var(--color-ink);
+    position: relative;
+    opacity: 1;
+    cursor: progress;
+    transform: scale(0.96);
+    animation: busy-hide 1ms linear 150ms forwards;
+  }
+  .btn-primary[data-pending] {
+    --busy-ink: var(--color-accent-ink);
+  }
+  .icon-button[data-pending] {
+    --busy-ink: var(--color-accent);
+  }
+  :is(.btn, .chip, .icon-button)[data-pending] > img {
+    animation: busy-hide-img 1ms linear 150ms forwards;
+  }
+  :is(.btn, .chip, .icon-button)[data-pending]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    border: 2px solid var(--busy-ink);
+    border-right-color: transparent;
+    opacity: 0;
+    animation:
+      busy-show 120ms ease 150ms forwards,
+      busy-turn 700ms linear infinite;
+  }
+
+  /*
+   * The weekend on the card of today: Saturday and Sunday side by side in two plain columns
+   * with a hairline between them, on a small phone too; one alone takes the whole width.
+   * Each was a small tinted card: a box inside a box, and beside a longer Saturday an empty
+   * tinted block (audit, 24 November 2026).
+   */
+  .weekend-days {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .weekend-day:not(:last-child) {
+    padding-right: 1rem;
+  }
+  .weekend-day + .weekend-day {
+    border-left: 1px solid var(--color-line);
+    padding-left: 1rem;
+  }
+
+  /* The week's count is the way to the goals: it gives under the finger like a button. */
+  .balance-link {
+    border-radius: 1rem;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ease-out);
+  }
+  .balance-link:active {
+    transform: scale(0.98);
+    transition-duration: 60ms;
+  }
+  .balance-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* A heading with a round "?" beside it that unfolds what it is about (`HelpHeading`). */
+  .help-head {
+    display: flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .help-head::-webkit-details-marker {
+    display: none;
+  }
+  .help-q {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  .help-head:active .help-q {
+    transform: scale(0.9);
+    transition-duration: 60ms;
+  }
+  .help[open] .help-q {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .help-head:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  .help-text {
+    max-width: 65ch;
+    padding-bottom: 0.25rem;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  /*
+   * Each section has a pastel of its own at the top of its pages, fading into the paper over
+   * 22rem, and the header's strip in it: Woche sage, Einkauf a misty blue, Rezepte peach
+   * (the import's pages too, which belong to it), Favoriten blush. Back on 23 November 2026: the paper alone (palette C1)
+   * was too plain for the household; on 24 November the household chose the clearer of the drafts
+   * (each pastel's chroma doubled) over the softer one. Read from the section the header
+   * marks as current, so it is there from the first paint and fades over the moment a section
+   * is tapped, while its page loads (`@property --section-tint` above says why only two layers
+   * fade it).
+   */
+  .app-shell {
+    --section: var(--color-paper);
+    --section-tint: var(--section);
+    background: linear-gradient(var(--section-tint), var(--color-paper) 22rem) no-repeat;
+    transition: --section-tint 300ms ease;
+  }
+  html:has(nav[aria-label="Hauptbereiche"] [href="/woche"][aria-current="page"]) .app-shell {
+    --section: #dbf1e3;
+  }
+  html:has(nav[aria-label="Hauptbereiche"] [href="/einkauf"][aria-current="page"]) .app-shell {
+    --section: #daecfa;
+  }
+  html:has(nav[aria-label="Hauptbereiche"] [href="/rezepte"][aria-current="page"]) .app-shell {
+    --section: #ffdfc7;
+  }
+  html:has(nav[aria-label="Hauptbereiche"] [href="/favoriten"][aria-current="page"]) .app-shell {
+    --section: #ffd8e2;
+  }
+  @media print {
+    .app-shell {
+      background: none;
+    }
+  }
+
+  /* The line whose form it is pales with it: the tap was taken, the line is going. */
+  .swipe-row:has([data-pending]) .swipe-face > :not(.row-actions) {
+    opacity: 0.45;
+    transition: opacity 150ms ease;
+  }
+
+  .field {
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: 0.8rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-ink);
+  }
+  /*
+   * The clear button of a search field keeps its room while the field is empty: in WebKit
+   * the library's field beside "Filter" and "+ Rezept" read "Titel oder Zut" on a 375px
+   * phone (25 November 2026). Typed in, the field has it again.
+   */
+  .field[type="search"]:placeholder-shown::-webkit-search-cancel-button {
+    display: none;
+  }
+  .field:focus,
+  .btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .field-problem {
+    border-color: var(--color-warn);
+    background: var(--color-warn-soft);
+  }
+  /*
+   * A select as tall as a field. Safari draws a select of its own 25 to 28px high, whatever
+   * height is asked for, unless the page draws it: so it does, with a chevron of its own.
+   */
+  .field-select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b665d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+
+  .card {
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  /*
+   * A dish's name breaks where a compound joins, "Kartoffel-suppe", never into short
+   * syllables, "Lasa-gne", "Currysah-ne": four letters at least on either side, and a word
+   * of fewer than ten letters not at all. WebKit reads the -webkit- limits, Chromium the
+   * last one. A word that still does not fit breaks anywhere, as the last resort. Plain
+   * `hyphens: auto` broke "Gemüse-Lasa-gne" and "Currysah-ne" (audit, 24 November 2026).
+   * A line of a shopping note breaks the same way: "Frühlingszwiebeln" did not, and pushed
+   * the line's signs out of their column on a phone (`.swipe-row`, same audit). The recipe
+   * of the day on Entdecken too: "Schweinemedaillons" made the page wider than a phone with
+   * larger text, which then scrolled sideways (1 December 2026). A meal written down as
+   * typed too: "Pestonudeln" ran into the next day on the board (6 December 2026).
+   */
+  .dish-name,
+  .featured-title,
+  .tick-text,
+  .store-text {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+    hyphenate-limit-chars: 10 4 4;
+  }
+
+  /* Today on the week stands a little above the page: the first thing read there. */
+  .today-card {
+    border-color: color-mix(in srgb, var(--color-accent) 22%, var(--color-line));
+    box-shadow:
+      0 1px 2px rgb(35 33 29 / 0.05),
+      0 14px 26px -18px rgb(35 33 29 / 0.35);
+  }
+
+  /*
+   * The week on a phone (`PhoneWeek`): a plain list on the pad, each day its short name and
+   * date beside its meals, each meal a line with its name small and its dishes bold, a dashed
+   * rule between a day's meals (picked from drafts on 29 November 2026). At its end a planned
+   * meal's pen, whose sheet holds what the iPad's does, or an open meal's "+": a phone plans
+   * too, when the iPad is out of reach (30 November 2026).
+   */
+  .week-line {
+    display: grid;
+    grid-template-columns: 2.9rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+    padding: 0.35rem 1rem 0.35rem 1.1rem;
+  }
+  .week-line-day {
+    padding-top: 0.6rem;
+  }
+  .week-line-day b {
+    display: block;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .week-line-day span {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .week-line-meal {
+    display: grid;
+    grid-template-columns: 3.3rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .week-line-plan {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-muted);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .week-line-plan:active {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  /*
+   * A row taller than one line (a typed meal's warning and "+ Rezept" under it) keeps "Abend"
+   * on the line of its dish and the pen at its top, with room above and below inside the
+   * amber: centred, both stood in its middle, and "+ Rezept" reached past its edge (7
+   * December 2026).
+   */
+  .week-line-meal.meal-no-recipe {
+    align-items: baseline;
+    padding-block: 0.6rem;
+  }
+  .week-line-meal.meal-no-recipe > :last-child {
+    align-self: start;
+  }
+  .week-line-meal + .week-line-meal {
+    border-top: 1px dashed var(--color-rule);
+  }
+  .week-line-label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+  /* A dish is a link as tall as a finger on one line, its dot on the middle of its first. */
+  .week-line-dish {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding-block: calc((2.75rem - 1lh) / 2);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * A sheet of a pad: the week plan, a shopping list. Barely rounded, with the holes of the
+   * binding along its top (`SheetHoles`) and two more sheets showing underneath.
+   */
+  .sheet {
+    /* The two sheets under it a shade darker than the top one, so that they read as a pad. */
+    --sheets-under:
+      0 5px 0 -2px #f8f4ec, 0 5px 0 -1px #d3cab8, 0 10px 0 -4px #f3eee4, 0 10px 0 -3px #cfc5b2;
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: 0.3rem;
+    background: var(--color-surface);
+    box-shadow:
+      var(--sheets-under),
+      0 2px 4px rgb(35 33 29 / 0.05),
+      0 26px 30px -22px rgb(35 33 29 / 0.38);
+  }
+  /*
+   * Every hole is a box of its own, laid out and drawn like the sheet's edge. Drawn as a
+   * repeated background, the holes were rounded to whole pixels apart from the edge and
+   * jumped against it while a note tile was lifted.
+   */
+  .sheet-holes {
+    display: flex;
+    height: 1.5rem;
+    flex: none;
+    /* A hole that does not fit whole goes to a second row, which is cut off: at most widths
+       the last hole was cut in half at the sheet's right edge (audit, 24 November 2026). The
+       row stays at the height it had when centred. */
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 1.04rem;
+    /* As wide as the sheet: the holes that do not fit neither show nor widen it. */
+    contain: inline-size;
+    overflow: hidden;
+    padding: calc((1.5rem + 0.15rem - 1px - 0.66rem) / 2) 0.72rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .sheet-holes > span {
+    width: 0.66rem;
+    height: 0.66rem;
+    flex: none;
+    border: 0.06rem solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+
+  /* The lines of a list on ruled paper, with the margin the boxes to tick stand in. */
+  .ruled {
+    background: linear-gradient(var(--color-margin), var(--color-margin)) 2.5rem 0 / 1px 100%
+      no-repeat;
+  }
+  .ruled > li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  /* The box in front of a line, and the tick someone made in it with a pen. */
+  .tickbox {
+    position: relative;
+    display: flex;
+    width: 2rem;
+    height: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .tickbox::before {
+    content: "";
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 0.2rem;
+    background: var(--color-surface);
+  }
+  .tickbox > svg {
+    position: absolute;
+    left: 0.3rem;
+    top: 0.35rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    color: var(--color-accent);
+    opacity: 0;
+  }
+  .tickbox[data-on="true"] > svg {
+    opacity: 1;
+  }
+  /*
+   * The tick is drawn, as a pen draws it, in a fifth of a second; taken back, it is gone at
+   * once. A transition, not an animation: ticked and unticked quickly, it follows.
+   */
+  .tickbox > svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .tickbox[data-on="true"] > svg path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 200ms var(--ease-out);
+  }
+  .tickbox:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  /*
+   * A ticked line is struck through. The box decides, not the server: a tick of this device
+   * shows at once, also without a connection.
+   */
+  .tick-line:has(.tickbox[data-on="true"]) .tick-text {
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+
+  /*
+   * "Jetzt einkaufen": the note alone on the whole screen, for a phone in one hand in the
+   * shop. Every row is one large button; the box is twice the size of the note's.
+   */
+  .store-view {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .store-view[open] {
+    /* Rises from below like an iOS sheet: it is a layer over the note, not a new page. */
+    animation: sheet-up 320ms var(--ease-drawer) both;
+  }
+  .store-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-paper);
+  }
+  .store-row {
+    display: flex;
+    width: 100%;
+    min-height: 3.75rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .store-row:active {
+    background: var(--color-accent-soft);
+  }
+  .store-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .store-row[data-on="true"] .store-text {
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+  .tickbox-large {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .tickbox-large::before {
+    width: 2rem;
+    height: 2rem;
+    border-width: 2px;
+    border-radius: 0.3rem;
+  }
+  /* In the shop the tick sits inside its box, not past its edge like a pen's. */
+  .tickbox-large > svg {
+    top: 50%;
+    left: 50%;
+    width: 1.55rem;
+    height: 1.55rem;
+    transform: translate(-50%, -50%);
+  }
+  .store-foot {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  /*
+   * "Kochen": a step to read from an arm's length at the stove, large and with room. The one
+   * being cooked lies on the green's pastel with a line at its edge; those before it pale.
+   * A tap anywhere on a step picks it: its button (`.cook-step-pick`) reaches over the whole
+   * step, and only the times in it lie above.
+   */
+  .cook-step {
+    position: relative;
+    /* The times in a step lie above its button, and below the view's head and foot. */
+    isolation: isolate;
+    display: flex;
+    width: 100%;
+    gap: 0.9rem;
+    padding: 0.9rem 0.75rem;
+    border-radius: 0.9rem;
+    text-align: left;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 120ms var(--ease-out);
+  }
+  .cook-step:has(> .cook-step-pick:active) {
+    transform: scale(0.985);
+  }
+  .cook-step:has(> [aria-current="step"]) {
+    background: var(--color-accent-soft);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .cook-step[data-done="true"] {
+    color: var(--color-muted);
+  }
+  .cook-step-pick {
+    flex: none;
+    align-self: flex-start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cook-step-pick::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .cook-step-pick:focus-visible {
+    outline: none;
+  }
+  .cook-step:has(> .cook-step-pick:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .cook-step-number {
+    display: flex;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+  .cook-step:has(> [aria-current="step"]) .cook-step-number {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  /*
+   * Back and forward stay at the foot of the screen, clear of the iPhone's home bar, with the
+   * running timers above them. The foot keeps the home bar's room itself: with the view's own
+   * padding there as well, the buttons stood 80 points above the screen's edge and the steps
+   * scrolled on beneath them (1 December 2026).
+   */
+  .cook-view {
+    padding-bottom: 0;
+  }
+  .cook-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-line);
+    /* Solid paper: a step's words showing through the frosted foot read as lying on the
+       buttons. */
+    background: var(--color-paper);
+  }
+  .cook-moves {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .cook-foot .btn {
+    min-height: 3.4rem;
+    font-size: var(--text-lg);
+  }
+  /*
+   * A time in a step starts a timer: the green and a small clock, no more, in the step's own
+   * size; as tall as a finger needs beyond the line it stands in.
+   */
+  .cook-time {
+    position: relative;
+    z-index: 1;
+    border-radius: 0.3rem;
+    color: var(--color-accent);
+    font-weight: 700;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cook-time > svg {
+    display: inline;
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.15em;
+    vertical-align: -0.1em;
+  }
+  .cook-time::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+  .cook-time:active {
+    opacity: 0.6;
+  }
+  .cook-time:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /*
+   * A running timer in the cooking view's header: what step it is for and the time left, in
+   * figures of one width, as wide as its content. Ended, it flashes in the amber until a
+   * tap anywhere on it; steady for whoever asked for less motion.
+   */
+  .cook-timer {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.9rem;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.065);
+  }
+  .cook-timer-clock {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cook-timer-stop {
+    display: flex;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-weight: 700;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cook-timer-stop:active {
+    transform: scale(0.96);
+  }
+  .cook-timer-stop:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .cook-timer[data-done] {
+    background: var(--color-warn);
+    color: var(--color-paper);
+    animation: timer-ring 1.2s step-end infinite;
+  }
+  .cook-timer[data-done] .cook-timer-stop {
+    padding: 0 0.9rem 0 0.2rem;
+    color: inherit;
+  }
+  .cook-timer[data-done] .cook-timer-stop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  /* Ticks that wait for a connection: said in a small yellow pill, nothing while all is well. */
+  .sync-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
+    font-weight: 700;
+  }
+  .sync-status:empty {
+    display: none;
+  }
+
+  /*
+   * The sections, four words in the header, no signs, no box, no pill: the open one in ink at
+   * 700 with a stroke of the green highlighter under it, the others muted. Chosen on 24
+   * November 2026 from drafts in the real app, over a strip of signs at the foot of a
+   * phone's screen (22 November 2026), register tabs and three sections. Four since 25
+   * November 2026: Import, a task done now and then, is "+ Rezept" on Rezepte.
+   */
+  .sections ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .section-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    /* Room beside a word, but no more than the screen has: on an iPad upright set to the
+       largest text size the header was 27px wider than the screen (29 November 2026). The
+       header does not wrap instead: it then breaks a size earlier, where it still fits. */
+    padding-inline: min(0.85rem, 1.8vw);
+    color: var(--color-muted);
+    transition: transform 120ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .section-link:hover {
+      color: var(--color-ink);
+    }
+  }
+  .section-link[aria-current="page"] {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .section-link[aria-current="page"] > span {
+    position: relative;
+    isolation: isolate;
+  }
+  .section-link[aria-current="page"] > span::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -0.25em;
+    bottom: 0.1em;
+    left: -0.25em;
+    height: 0.48em;
+    rotate: -1deg;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M3.5 3.4C22 2.2 52 1.5 97.4 2.7L98.9 9.2C70 10.5 36 9.8 1.1 11.1Z' fill='%232f5d50' fill-opacity='.24'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+  .section-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  /*
+   * What a bar at the foot of the screen stands on (`--screen-foot`): the iPhone's home bar,
+   * and on a phone the strip of the sections, as tall as `--tabbar-height` with the part of
+   * the home bar it reaches into.
+   */
+  :root {
+    --tabbar-height: 0px;
+    --screen-foot: env(safe-area-inset-bottom);
+    /* The width of a meal's pane on an iPad and a laptop (`.action-sheet[data-pane]`). */
+    --pane-width: 21rem;
+  }
+  /*
+   * On a phone the four words are a strip of paper across the foot of the screen, where the
+   * thumb is: at the top, under the logo, they were a reach for a phone held in one hand (29
+   * November 2026, tried on the phone; from 24 November they had stood there). The header is
+   * one line again, the logo, the Merkzettel and the account. The strip fades in at its top
+   * as the header fades out at its foot, without a line. Its words reach half a rem into the
+   * home bar's inset: right at the edge, a tap brought up the phone's gestures; above the
+   * whole inset, the strip stood too high (October 2026). Each word has a quarter of the
+   * strip, its word in the middle: a tap anywhere in it counts, 80px wide even at 320px.
+   * A layer of its own: on the iPhone a card that lifts under the finger was drawn over the
+   * bar at the foot, which then lay under the page (October 2026).
+   */
+  @media (width < 40rem) {
+    :root {
+      --tabbar-height: calc(3rem + max(0px, env(safe-area-inset-bottom) - 0.5rem));
+      --screen-foot: var(--tabbar-height);
+    }
+    /*
+     * The logo takes the room the Merkzettel and the account leave, and its name goes where
+     * that is too little for it: measured in the writing's size, which follows the phone's
+     * text size. A width in pixels (380) let the name push the account off a 390-pixel
+     * iPhone with larger text, and the whole page scrolled sideways (1 December 2026).
+     */
+    .brand {
+      flex: 1;
+      min-width: 0;
+      container-type: inline-size;
+    }
+    @container (width < 10rem) {
+      .brand-name {
+        display: none;
+      }
+    }
+    .app-header > .sections {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
+      padding: 0.6rem env(safe-area-inset-right)
+        max(0px, calc(env(safe-area-inset-bottom) - 0.5rem)) env(safe-area-inset-left);
+      background: linear-gradient(transparent, var(--color-paper) 0.6rem);
+      transform: translateZ(0);
+    }
+    .sections ul {
+      max-width: 30rem;
+      margin: 0 auto;
+      padding: 0 0.25rem;
+      gap: 0;
+    }
+    .sections li {
+      flex: 1 1 0;
+    }
+    .section-link {
+      min-height: 3rem;
+      padding-inline: 0.2rem;
+    }
+  }
+
+  /*
+   * The header stays at the top of every page, on a strip of the page's paper as wide as the
+   * screen, so that the sections, the Merkzettel and the settings are one tap away also
+   * halfway down a long list. The strip fades out at its foot instead of ending in a line.
+   */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    isolation: isolate;
+  }
+  .app-header::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * env(safe-area-inset-top));
+    /* Inside the header: at rest the strip lies over nothing of the page. */
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    translate: -50% 0;
+    --section-tint: var(--section, var(--color-paper));
+    background: var(--section-tint);
+    transition: --section-tint 300ms ease;
+    mask-image: linear-gradient(black calc(100% - 0.6rem), transparent);
+  }
+
+  /* Whoever is signed in, by the first letter of their name: the way to the settings. */
+  .account {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .account:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Offline, on every page: at the foot of the screen, above the sections on a phone. */
+  .offline-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--screen-foot) + 0.75rem);
+    z-index: 20;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    box-shadow: 0 8px 20px -12px rgb(35 33 29 / 0.5);
+    /* Comes up a little from below when the connection drops; it goes at once when it is
+       back, which needs no telling. */
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  @starting-style {
+    .offline-bar {
+      opacity: 0;
+      transform: translate(-50%, 0.75rem);
+    }
+  }
+  .offline-bar[data-refused="true"] {
+    border-color: var(--color-warn);
+  }
+  @media (width >= 40rem) {
+    .offline-bar {
+      bottom: 1rem;
+    }
+  }
+
+  /*
+   * What is done with the recipes ticked in the Regal: a bar at the foot of the screen, above
+   * the sections on a phone, that opens upwards, at most to a little below the header. It stays out of sight while nothing
+   * is ticked; without a script it is always there.
+   */
+  .selection-bar {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: calc(var(--screen-foot) + 0.5rem);
+    left: max(0.75rem, env(safe-area-inset-left));
+    z-index: 11;
+    max-width: 40rem;
+    max-height: calc(100dvh - env(safe-area-inset-top) - var(--screen-foot) - 8rem);
+    margin: 0 auto;
+    overflow-y: auto;
+    border: 1px solid var(--color-accent);
+    border-radius: 1.1rem;
+    background: var(--color-surface);
+    box-shadow: 0 14px 30px -14px rgb(35 33 29 / 0.45);
+    /*
+     * Rises from the foot of the screen with the first recipe ticked and goes back down with
+     * the last. Transitions, so that ticking and unticking quickly follows instead of
+     * starting over; `display` goes with them (`allow-discrete`).
+     */
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 240ms var(--ease-drawer),
+      display 240ms allow-discrete;
+  }
+  @starting-style {
+    .selection-bar {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  /*
+   * Going, it takes no tap: drawn by the server before the page knows that nothing is
+   * ticked, it slid away over the sections' strip on a phone, unseen, and a tap on a section
+   * right after the page opened landed on it (29 November 2026).
+   */
+  .selection-bar[data-empty="true"] {
+    opacity: 0;
+    transform: translateY(100%);
+    display: none;
+    pointer-events: none;
+  }
+  @media (width >= 40rem) {
+    .selection-bar {
+      bottom: 1rem;
+      max-height: calc(100dvh - 9rem);
+    }
+  }
+
+  /* A yellow note, stuck on a little askew with a strip of tape. */
+  .note {
+    position: relative;
+    border-radius: 0.15rem;
+    background: var(--color-note);
+    box-shadow:
+      0 1px 1px rgb(35 33 29 / 0.1),
+      0 18px 20px -18px rgb(35 33 29 / 0.5);
+    transform: rotate(-0.5deg);
+  }
+  .note::before {
+    content: "";
+    position: absolute;
+    top: -0.6rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.3rem;
+    transform: translateX(-50%) rotate(-1.5deg);
+    border-inline: 1px dashed rgb(35 33 29 / 0.1);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 1px 2px rgb(35 33 29 / 0.14);
+  }
+  .note .eyebrow,
+  .note .muted {
+    color: var(--color-note-ink);
+  }
+  .note-lines > li {
+    border-bottom: 1px solid var(--color-note-line);
+  }
+
+  /*
+   * The note pulled down over a page. It hangs from the top of the screen on a string and
+   * comes down with a little swing; a tap beside it sends it back up.
+   */
+  .note-drawer {
+    inset: 0 0 auto;
+    width: min(19rem, 100vw - 1.5rem);
+    max-width: none;
+    max-height: 100dvh;
+    margin: 0 auto;
+    padding: 2.2rem 0.4rem 1.5rem;
+    overflow: visible auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    transform-origin: 50% 0;
+  }
+  /* The note has the focus when it comes down (`NoteDrawer`), the paper no ring. */
+  .note-drawer:focus {
+    outline: none;
+  }
+  /* The page under the note stays where it is: on an iPhone it scrolled behind the dimming
+     (30 November 2026). */
+  html:has(.note-drawer[open]) {
+    overflow: hidden;
+  }
+  .note-drawer::backdrop {
+    background: rgb(35 33 29 / 0.38);
+  }
+  .note-drawer[open] {
+    animation: note-down 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  }
+  .note-drawer[open]::backdrop {
+    animation: fade-in 0.25s ease-out both;
+  }
+  .note-drawer.going {
+    /* Fast at first, like a pull on the string: an ease-in held back the moment it answers. */
+    animation: note-up 220ms var(--ease-drawer) both;
+  }
+  .note-drawer-string {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 1.7rem;
+    background: var(--color-note-line);
+  }
+  /* Under the note, on the dimmed page: a button of paper, not words floating in the air. */
+  .note-drawer-close {
+    display: flex;
+    width: fit-content;
+    margin: 0.9rem auto 0;
+    background: var(--color-surface);
+  }
+  /* From `sm` on, under its button in the header, the string from the button's middle
+     (`NoteDrawer` measures both): from the middle of an iPad it hung far from the button. */
+  @media (width >= 40rem) {
+    .note-drawer {
+      margin-right: var(--note-right, auto);
+      transform-origin: var(--string-x, 50%) 0;
+    }
+    .note-drawer-string {
+      left: var(--string-x, 50%);
+    }
+  }
+
+  /* A shopping note picked up from among the others comes closer. */
+  .zoom-in {
+    transform-origin: 50% 0;
+    animation: zoom-in 260ms var(--ease-out) backwards;
+  }
+  /*
+   * Notes lying next to each other do not lie straight. Picked up, one does.
+   *
+   * Each note is turned as one picture, at rest as under the finger. Painted turned straight
+   * onto the page, the holes of a sheet did not lie parallel to its edge in the household's
+   * browser, and jumped into line when a lift gave the note a layer of its own.
+   */
+  .tiles > li > * {
+    will-change: transform;
+  }
+  .tiles > li:nth-child(3n + 1) > * {
+    rotate: -0.7deg;
+  }
+  .tiles > li:nth-child(3n + 2) > * {
+    rotate: 0.5deg;
+  }
+  .tiles > li:nth-child(3n) > * {
+    rotate: -0.3deg;
+  }
+  .tiles > li > *:focus-visible {
+    rotate: 0deg;
+  }
+  /* The next errand's note, first among the notes, lies straight: it is the one to pick up. */
+  .tiles > li.next-errand > * {
+    rotate: none;
+    will-change: auto;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tiles > li > *:hover {
+      rotate: 0deg;
+    }
+  }
+
+  /* While "Woche leeren?" is asked, the question and its two answers stand in place of the
+     plan's other actions: beside them they broke the row onto four (audit, 24 November
+     2026). */
+  .plan-actions:has(> [data-asking]) > :not([data-asking]) {
+    display: none;
+  }
+
+  /*
+   * On a wide screen the notes are rows beside the open one (`NoteRow`): quiet on the paper,
+   * without an edge, as a list of a native app. The open one lies on the tint of a button;
+   * under a mouse a row is tinted lighter, and a press deepens it. A row is a link, ringed in
+   * the green when the keyboard is on it.
+   */
+  .note-row {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.6rem;
+    transition: background-color 120ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .note-row:hover {
+      background: rgb(35 33 29 / 0.04);
+    }
+  }
+  .note-row[aria-current] {
+    background: rgb(35 33 29 / 0.065);
+  }
+  .note-row:active {
+    background: rgb(35 33 29 / 0.1);
+    transition-duration: 60ms;
+  }
+  .note-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /*
+   * A rubber goes over the plan before a week is emptied: the meals fade from the top, and
+   * the rubber crosses the sheet from side to side on its way down.
+   */
+  .erasing > * {
+    animation: rub-out 0.35s ease-in forwards;
+  }
+  .erasing > *:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .erasing > *:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .erasing > *:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .erasing > *:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+  .erasing > *:nth-child(6) {
+    animation-delay: 0.5s;
+  }
+  .erasing > *:nth-child(7) {
+    animation-delay: 0.6s;
+  }
+  .erasing::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    width: 3.6rem;
+    height: 1.7rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0.35rem;
+    background: linear-gradient(90deg, var(--color-meat) 0 64%, var(--color-surface) 64%);
+    box-shadow: 0 6px 10px -6px rgb(35 33 29 / 0.5);
+    animation: rubber 1.1s ease-in-out forwards;
+  }
+
+  /*
+   * An errand that is done is a small tile under "Erledigt" (`DoneTile`), as a meal of the
+   * week is: on the green's pastel, done at a glance, its words pale, and a stamp of who made
+   * the last tick. Beside the open note it is one compact row (`.done-row`). As full notes
+   * the errands done took as much room as those to shop (7 December 2026).
+   */
+  .done-tile {
+    display: flex;
+    min-height: 2.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.5rem 0.7rem 0.6rem;
+    border-radius: 0.6rem;
+    background: var(--color-accent-soft);
+  }
+  .done-tile:active {
+    background: color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-accent));
+  }
+  .done-tile:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .done-tile > :not(.done-stamp),
+  .done-row > :not(.done-stamp) {
+    opacity: 0.55;
+  }
+  .done-tile > .done-stamp {
+    margin-top: 0.4rem;
+  }
+  .note-row.done-row {
+    min-height: 2.75rem;
+  }
+  .done-row > .done-stamp {
+    margin-left: auto;
+  }
+  .done-stamp {
+    display: inline-block;
+    flex: none;
+    padding: 0 0.35rem;
+    border: 1.5px solid var(--color-accent);
+    border-radius: 0.3rem;
+    rotate: -3deg;
+    color: var(--color-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  /*
+   * An errand done moments ago: the stamp comes down onto the note. Its slant is `rotate`,
+   * so the press is `transform` alone and adds to it.
+   */
+  .stamp-pressed {
+    animation: stamp-in 220ms var(--ease-out) both;
+  }
+
+  /* A word marked with a highlighter: today on the plan. One stroke over the whole word. */
+  .marked {
+    margin-inline: -0.3em;
+    padding: 0.05em 0.3em;
+    border-radius: 0.3em 0.12em 0.34em 0.14em;
+    background: color-mix(in srgb, var(--color-accent) 17%, transparent);
+  }
+
+  /*
+   * The title of a page and of a recipe, and the greeting on the week plan: the largest size
+   * of the scale, set a little tight. One size on every screen: on a phone a larger title
+   * took two lines of the first screen.
+   */
+  .title,
+  .greeting {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* The greeting a step above every title, the one size outside the scale: at 26px it did not
+     read easily on the phone or the iPad (23 November 2026). */
+  .greeting {
+    font-size: calc(1rem * 30 / 17);
+  }
+
+  /*
+   * A small label above something: "Mittag", "Zutaten", a category. Written as it is
+   * spelled: the household found headings in capitals to look machine-made.
+   */
+  .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  /* A choice among several, such as a filter: a tint like a button, round. */
+  .chip {
+    display: inline-flex;
+    min-height: 2.6rem;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: rgb(35 33 29 / 0.065);
+    padding: 0 0.9rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background: rgb(35 33 29 / 0.1);
+    }
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .chip-on,
+  .chip-on:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  /* The pictogram in front of a chip's name. */
+  .chip-picture {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex: none;
+    margin-left: -0.15rem;
+    stroke-width: 2.6;
+    color: var(--color-accent);
+  }
+
+  /*
+   * A chip that is a box to tick or a choice of one: its input is hidden inside it, and the
+   * chip looks switched on while the input is.
+   */
+  .chip:has(> input:checked) {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .chip:has(> input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  /* The kind of a meal sets the colours that a tag or a dot inside it uses. */
+  .kind-vegetarian {
+    --kind: var(--color-veg);
+    --kind-ink: var(--color-veg-ink);
+  }
+  .kind-fish {
+    --kind: var(--color-fish);
+    --kind-ink: var(--color-fish-ink);
+  }
+  .kind-poultry {
+    --kind: var(--color-poultry);
+    --kind-ink: var(--color-poultry-ink);
+  }
+  .kind-red_meat {
+    --kind: var(--color-meat);
+    --kind-ink: var(--color-meat-ink);
+  }
+  .kind-sweet {
+    --kind: var(--color-sweet);
+    --kind-ink: var(--color-sweet-ink);
+  }
+  /* A meal without a recipe (Vesper, Reste, Auswärts): grey, no kind of meal. */
+  .kind-none {
+    --kind: #e9e5de;
+    --kind-ink: #5f5a52;
+  }
+
+  /*
+   * A meal on the plan carries the kind of its first dish as an edge, in a stronger shade of
+   * the kind's pastel: the week reads in colour before a word of it is read.
+   */
+  .meal-cell {
+    position: relative;
+    padding-left: 0.8rem;
+  }
+  /*
+   * A suggestion taken or a recipe placed draws the same edge the moment it is tapped (see
+   * "The plan answers a tap" outside the layers): the box and the row are not positioned, so
+   * the edge runs down the meal. A suggestion of no kind has none set: the grey of none.
+   */
+  .meal-cell[class*="kind-"]::before,
+  .meal-cell:has(> [data-doing="plan"]) .suggestion::before,
+  .meal-actions:has([data-does="place"] [data-pending])::after {
+    content: "";
+    position: absolute;
+    top: 0.1rem;
+    bottom: 0.1rem;
+    left: 0;
+    width: 0.25rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kind, #e9e5de) 50%, var(--kind-ink, #5f5a52));
+  }
+  /*
+   * A planned meal is filled (`mealFill`): the green's pastel once it is complete, the
+   * amber's while a typed dish still needs a recipe; an open meal and a suggestion stay paper,
+   * a suggestion taken is filled at once. A soft fill with a small radius, no edge and no
+   * shadow, under the kind's edge and the words, on every device. Decided on 7 December 2026:
+   * it was not visible which meals were still open. On the board as the meal's pen lies
+   * (`.pen-whole`), on the list round the meal. Multiplied over the meal, as the pen's tint
+   * is, so that its words stay as dark: a fill under them would need the meal to be a
+   * stacking context, and that would shut the meal's pane, a dialog inside it, under the
+   * meals that follow.
+   */
+  .meal-complete,
+  .meal-no-recipe {
+    position: relative;
+  }
+  .meal-complete::after,
+  .meal-no-recipe::after,
+  .meal-cell:has(> [data-doing="plan"])::after {
+    content: "";
+    position: absolute;
+    inset: 0.15rem;
+    border-radius: 0.6rem;
+    background: var(--color-accent-soft);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .meal-no-recipe::after {
+    background: var(--color-warn-soft);
+  }
+  @media (width < 64rem) {
+    .meal-cell::after {
+      inset: -0.3rem -0.5rem -0.3rem -0.35rem;
+    }
+  }
+  .week-line-meal::after {
+    inset: 0.15rem -0.5rem;
+  }
+  /*
+   * A typed meal without a recipe says so in the amber, with "+ Rezept" beside it, a small
+   * pill (`RecipeMissing`). The one link in a cell of the board: it lies above the meal's pen
+   * (`.pen-whole`), not inside it, so that a tap on it adds the recipe and a tap elsewhere
+   * opens the pane. As tall as a finger beyond its pill (`::after`), as a time in a step is.
+   */
+  .recipe-missing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin-top: 0.35rem;
+    color: var(--color-warn);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .recipe-add {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.065);
+    color: var(--color-ink);
+    font-weight: 700;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  .recipe-add::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+  .recipe-add:active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .recipe-add:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .recipe-add:hover {
+      background: rgb(35 33 29 / 0.1);
+    }
+  }
+  /*
+   * A suggestion: a line with a dashed rule under it, so that it does not read as planned.
+   * A class and not utilities, so that "Übernehmen" can take the rule away.
+   */
+  .suggestion {
+    margin-top: 0.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px dashed color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+
+  /* A card that leads somewhere lifts a little when it is touched or pointed at. */
+  .lift {
+    transition:
+      transform 160ms var(--ease-out),
+      rotate 160ms var(--ease-out),
+      box-shadow 160ms ease,
+      border-color 160ms ease;
+  }
+  .lift:focus-visible,
+  .lift:has(> a:focus-visible) {
+    transform: translateY(-2px);
+    border-color: var(--kind-ink, var(--color-muted));
+    box-shadow: 0 10px 22px -14px rgb(35 33 29 / 0.45);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lift:hover {
+      transform: translateY(-2px);
+      border-color: var(--kind-ink, var(--color-muted));
+      box-shadow: 0 10px 22px -14px rgb(35 33 29 / 0.45);
+    }
+  }
+  /* Under the finger it gives a little, on every screen. */
+  .lift:active {
+    transform: scale(0.985);
+    transition-duration: 80ms;
+  }
+  /* A card whose link is a part of it: the ring of the focus goes inside the card's edge. */
+  .lift > a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -3px;
+    border-radius: inherit;
+  }
+
+  /* The heart in the corner of a recipe card: a tap makes the recipe a favourite. */
+  /* The heart, and any other button that is a sign alone: a round target the size of a finger. */
+  .heart,
+  .icon-button {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-muted);
+  }
+  /* The heart swells while the favourite is being saved and settles once it is stored. */
+  .heart > svg {
+    transition: transform 160ms var(--ease-out);
+  }
+  .heart:disabled[data-on="true"] > svg {
+    transform: scale(1.2);
+  }
+  .heart[data-on="true"],
+  .icon-button[data-on="true"] {
+    color: var(--color-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .heart:hover,
+    .icon-button:hover {
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+    }
+  }
+  .heart:focus-visible,
+  .icon-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /* A sheet lifts together with the pad it belongs to: the sheets underneath stay. */
+  .sheet.lift:focus-visible,
+  .sheet.lift:has(> a:focus-visible) {
+    box-shadow:
+      var(--sheets-under),
+      0 10px 22px -14px rgb(35 33 29 / 0.45);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sheet.lift:hover {
+      box-shadow:
+        var(--sheets-under),
+        0 10px 22px -14px rgb(35 33 29 / 0.45);
+    }
+  }
+
+  /* The pictogram behind a card's text: large and pale, with sharp lines. */
+  .watermark {
+    pointer-events: none;
+    position: absolute;
+    right: -0.9rem;
+    bottom: -1.1rem;
+    width: 7.5rem;
+    height: 7.5rem;
+    transform: rotate(-8deg);
+    color: var(--kind-ink, var(--color-muted));
+    opacity: 0.18;
+    stroke-width: 1.5;
+  }
+
+  /*
+   * An empty place shows the pictogram of what would be there, large and pale, above what it
+   * says: an empty note, no favourites, nothing found (23 November 2026).
+   */
+  .empty-picture {
+    display: block;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-bottom: 0.4rem;
+    color: var(--color-muted);
+    opacity: 0.32;
+    stroke-width: 1.4;
+  }
+  .note .empty-picture {
+    color: var(--color-note-ink);
+  }
+
+  /* A pictogram on its pastel, in front of a name. */
+  .badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    background: var(--kind, var(--color-accent-soft));
+    color: var(--kind-ink, var(--color-accent));
+  }
+  /* Drawn small, the lines of a pictogram would be a hair thin. They get more weight here. */
+  .badge > svg {
+    stroke-width: 2.6;
+  }
+
+  /*
+   * A recipe's Stichworte, wherever they are listed (`TagLine`): one line of grey words with
+   * dots between them, cut with "…" where it is longer than its place. As pills they broke
+   * onto two or three rows (30 November 2026); all of them stand in the editor.
+   */
+  .tag-line {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag-line > li {
+    display: inline;
+  }
+  .tag-line > li + li::before {
+    content: " · ";
+  }
+  /* Taller than its words, for a finger. */
+  .tag-line a {
+    padding-block: 0.7rem;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tag-line a:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  /* A small coloured label: "Vegetarisch", "Fisch". */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--kind, var(--color-accent-soft));
+    padding: 0.1rem 0.6rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--kind-ink, var(--color-accent));
+    /* "Deutsch & Schwäbisch" broke onto two lines inside its pill. */
+    white-space: nowrap;
+  }
+  /*
+   * A recipe's actions, "Eingeplant" (or "Einplanen"), "Vormerken" and "Kochen": one row of
+   * green words with their signs between two hairlines, in equal parts with a hairline
+   * between them. As three grey pills 44px tall they were too big (30 November 2026). The
+   * row's own buttons only: the cooking view opens from inside the row, and took them over, a
+   * "Fertig" 199px wide and the steps' buttons at 15px (November 2026). A part left out (no
+   * "Einplanen" on a phone) leaves no hairline at the edge: the row clips it.
+   */
+  .recipe-actions {
+    display: flex;
+    overflow: hidden;
+    border-block: 1px solid var(--color-rule);
+  }
+  .recipe-actions > form {
+    display: contents;
+  }
+  .recipe-actions > .btn,
+  .recipe-actions > form > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 0.35rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: -1px 0 0 var(--color-rule);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  .recipe-actions > .btn > svg,
+  .recipe-actions > form > .btn > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .recipe-actions > .btn:hover,
+    .recipe-actions > form > .btn:hover {
+      background: rgb(35 33 29 / 0.04);
+    }
+  }
+  /* On an iPad and a laptop the row keeps a phone's width: across the page it was far apart. */
+  @media (width >= 40rem) {
+    .recipe-actions {
+      max-width: 30rem;
+    }
+  }
+
+  /* The way to change the tags, as small as one of them, an edge drawn instead of a fill. */
+  .tag-edit {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px dashed color-mix(in srgb, var(--color-accent) 45%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .tag-edit > svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  /* A coloured dot in front of a name. */
+  .dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--kind-ink, var(--color-line));
+  }
+  /* In front of a name that may take two lines: on the middle of its first. */
+  .dot-first {
+    margin-top: calc(0.5lh - 0.3rem);
+  }
+  /*
+   * A planned meal on the week says its kind by its edge, so its dish has no dot beside it:
+   * the same colour twice side by side (30 November 2026). A grey dot stays wherever there is
+   * no edge: every meal has its mark, also one without a recipe.
+   */
+  .meal-cell[class*="kind-"] .dot:has(+ .dish-name) {
+    display: none;
+  }
+
+  /* Small, but never under 44px, the least a finger needs (2.6rem at a root of 17px). */
+  .btn-small {
+    min-height: 2.6rem;
+    padding: 0 0.8rem;
+    font-size: var(--text-sm);
+  }
+
+  /*
+   * A way back ("← Wochenplan", `BackLink`) or to another page, and any standalone link the
+   * size of a finger ("Alle Wochen", "An einem anderen Tag einkaufen"), is a plain link: its
+   * words in the green, underlined, as tall as a finger. Pills are for buttons and filter
+   * chips only: in October 2026 these links became pills on the green's pastel so that they
+   * read as tappable, and with every way somewhere a pill, nothing on a screen said which
+   * was a button (22 November 2026). A word inside a row of signs ("Mehr kochen") or of a
+   * panel's head stays a word without a line (`.link-quiet`).
+   */
+  .back-link,
+  .link.min-h-11:not(.link-quiet) {
+    display: inline-flex;
+    min-height: 2.6rem;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ease-out);
+  }
+  /* The arrow of the way back stands without the line under it. */
+  .back-link {
+    text-decoration: none;
+  }
+  .back-link > span {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .back-link:active,
+  .link.min-h-11:not(.link-quiet):active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .back-link:focus-visible,
+  .link.min-h-11:not(.link-quiet):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.3rem;
+  }
+
+  /* An action that should not compete with the content next to it. */
+  .link {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /*
+   * Back, the current one and forward as one control: the week on the plan and on the
+   * shopping notes. Its parts are links, so it works before any script.
+   */
+  .capsule {
+    display: inline-flex;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.065);
+  }
+  .capsule > a {
+    display: inline-flex;
+    min-height: 2.6rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.8rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 120ms var(--ease-out);
+  }
+  .capsule > a + a {
+    box-shadow: inset 1px 0 0 rgb(35 33 29 / 0.09);
+  }
+  .capsule > a:first-child {
+    padding-left: 0.95rem;
+    border-radius: 999px 0 0 999px;
+  }
+  .capsule > a:last-child {
+    padding-right: 0.95rem;
+    border-radius: 0 999px 999px 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .capsule > a:hover {
+      background: rgb(35 33 29 / 0.05);
+    }
+  }
+  .capsule > a:active {
+    transform: scale(0.96);
+  }
+  .capsule > a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  /*
+   * Two views of one page, as a segmented control: "Mahlzeiten" and "Außerdem", "Entdecken"
+   * and "Regal". The open one lies raised on the track. Full width on a phone.
+   */
+  .segmented {
+    position: relative;
+    display: grid;
+    width: 100%;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.07);
+  }
+  @media (width >= 40rem) {
+    .segmented {
+      display: inline-grid;
+      width: auto;
+    }
+  }
+  /*
+   * The raised pill under the open view (`SegmentPill`): equally wide views, so it stands at
+   * its index. Going to the other view it slides across (a view transition between pages,
+   * a transition within one), instead of jumping.
+   */
+  .segment-pill {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--count));
+    transform: translateX(calc(100% * var(--at)));
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow:
+      0 1px 2px rgb(35 33 29 / 0.12),
+      0 2px 8px -2px rgb(35 33 29 / 0.12);
+    transition: transform 220ms var(--ease-in-out);
+    view-transition-class: segment-pill;
+  }
+  /* The view transition moves it: its own transition would move it twice. */
+  :root:active-view-transition .segment-pill {
+    transition: none;
+  }
+  .segment {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 120ms var(--ease-out);
+  }
+  .segment[aria-current="page"] {
+    color: var(--color-ink);
+  }
+  .segment:active {
+    transform: scale(0.97);
+  }
+  .segment:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /*
+   * Every stepper of the app, a meal's persons, a recipe's, the extra portions and an amount
+   * on a note: − 4 +, the signs in thin rings on the paper, without a capsule around them.
+   * The grey capsule with its large signs read as chubby (30 November 2026). The ring is 2rem,
+   * the button around it as tall as a finger.
+   */
+  .stepper {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+  .stepper button {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    width: 2.5rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-base);
+    line-height: 1;
+    transition: transform 120ms var(--ease-out);
+  }
+  .stepper button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 2rem;
+    height: 2rem;
+    translate: -50% -50%;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    transition: background-color 120ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .stepper button:not(:disabled):hover::before {
+      background: rgb(35 33 29 / 0.06);
+    }
+  }
+  .stepper button:active {
+    transform: scale(0.9);
+  }
+  .stepper button:focus-visible {
+    outline: none;
+  }
+  .stepper button:focus-visible::before {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .stepper button:disabled {
+    opacity: 0.35;
+  }
+  /*
+   * An amount scaled to the servings cooked, in the ingredients and inside the steps: in the
+   * green with a faint dotted line, so that it reads as changed without standing out.
+   */
+  .scaled {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: underline dotted color-mix(in srgb, var(--color-accent) 45%, transparent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .stepper-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding-inline: 0.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * The week's balance: one quiet row of counts, each kind a small dot in its colour, with
+   * its goal in small muted words. A count over its goal is in the warning colour. It wraps
+   * on a phone.
+   */
+  .balance-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    font-size: var(--text-sm);
+  }
+  .balance-row > li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+  .balance-row .dot {
+    align-self: center;
+  }
+  .balance-row > li[data-over] > :is(.font-bold, .text-muted) {
+    color: var(--color-warn);
+  }
+
+  /*
+   * The statistics. Charts in the pastels of the kinds: a part of a chart is the pastel
+   * deepened with its ink, so that it stands on the paper; what has no kind is grey.
+   * Nothing grows or counts up: the figures are there to be read.
+   */
+  .stat-card {
+    padding: 1rem;
+    break-inside: avoid;
+  }
+  @media (width >= 40rem) {
+    .stat-card {
+      padding: 1.15rem 1.25rem 1.25rem;
+    }
+  }
+  /* The cards after the large ones, in two columns from an iPad on, packed without gaps. */
+  .stat-columns {
+    columns: 1;
+    column-gap: 1rem;
+  }
+  .stat-columns > * {
+    margin-bottom: 1rem;
+  }
+  @media (width >= 46rem) {
+    .stat-columns {
+      columns: 2;
+    }
+  }
+  .stat-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  @media (width >= 40rem) {
+    .stat-figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+  }
+  /* A figure on the paper: its number in the ink, what it is muted below. The kinds' pastels
+     are for the charts only (audit, 24 November 2026). */
+  .stat-figure {
+    display: block;
+    min-width: 0;
+  }
+  .stat-number {
+    display: block;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* What a statistic still needs: a muted line, not a dashed box in the card (audit, 24
+     November 2026). */
+  .not-yet {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .chart-dot {
+    background: color-mix(
+      in srgb,
+      var(--kind-ink, var(--color-muted)) 55%,
+      var(--kind, var(--color-line))
+    );
+  }
+  .kind-other {
+    --kind: #ebe6dc;
+    --kind-ink: #8a847a;
+  }
+  .kind-place {
+    --kind: var(--color-accent-soft);
+    --kind-ink: var(--color-accent);
+  }
+  /* The supermarket in a chart: a warm grey, apart from the market's green. */
+  .kind-supermarket {
+    --kind: #e9e4da;
+    --kind-ink: #6b6253;
+  }
+  /* How much work a meal is: three shades of the green, the longest the deepest. */
+  .effort-schnell {
+    --kind: #e9f1ed;
+    --kind-ink: #6f9a8b;
+  }
+  .effort-alltag {
+    --kind: #d7e6df;
+    --kind-ink: #44786a;
+  }
+  .effort-aufwendig {
+    --kind: #c4d9d0;
+    --kind-ink: #2f5d50;
+  }
+
+  /* A ranking: a row per thing, its bar under its name. */
+  .bar-row {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline: -0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.7rem;
+    transition: transform 120ms var(--ease-out);
+  }
+  a.bar-row:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.bar-row:hover {
+      background: rgb(35 33 29 / 0.04);
+    }
+  }
+  a.bar-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .bar-track {
+    display: block;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.06);
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: color-mix(
+      in srgb,
+      var(--kind-ink, var(--color-accent)) 55%,
+      var(--kind, var(--color-accent-soft))
+    );
+  }
+
+  /* A whole in its parts, as one bar across. */
+  .share-bar {
+    display: flex;
+    height: 1.1rem;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.06);
+  }
+  .share-part {
+    min-width: 4px;
+    background: color-mix(in srgb, var(--kind-ink) 45%, var(--kind));
+  }
+
+  /* Columns over time; each column is a link to its week or month. */
+  .columns {
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (width >= 40rem) {
+    .columns {
+      gap: 0.6rem;
+    }
+  }
+  .column {
+    display: flex;
+    min-height: 2.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 0.6rem;
+    padding: 0.2rem 0.1rem 0.25rem;
+    transition: transform 120ms var(--ease-out);
+  }
+  .column:active {
+    transform: scale(0.96);
+  }
+  .column:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .column:hover {
+      background: rgb(35 33 29 / 0.04);
+    }
+  }
+  .column-value {
+    height: 1.3rem;
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .column-plot {
+    display: flex;
+    height: 9rem;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .weekday-plot {
+    height: 6rem;
+  }
+  .column-stack {
+    display: flex;
+    width: min(100%, 2.6rem);
+    flex-direction: column-reverse;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 0.45rem 0.45rem 0.15rem 0.15rem;
+  }
+  .column-part {
+    flex: none;
+    background: color-mix(in srgb, var(--kind-ink) 45%, var(--kind));
+  }
+  .column-label {
+    margin-top: 0.35rem;
+    overflow: hidden;
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-muted);
+  }
+  .column[aria-current="true"] .column-label {
+    color: var(--color-accent);
+  }
+
+  /* A share as a ring. Not "ring": that is a utility of Tailwind's that draws a frame. */
+  .donut {
+    width: 6.5rem;
+    height: 6.5rem;
+    flex: none;
+  }
+  .donut-track,
+  .donut-fill {
+    fill: none;
+    stroke-width: 4.2;
+  }
+  .donut-track {
+    stroke: rgb(35 33 29 / 0.07);
+  }
+  .donut-fill {
+    stroke: color-mix(in srgb, var(--color-veg-ink) 55%, var(--color-veg));
+    stroke-linecap: round;
+  }
+  .donut-text {
+    font-size: 7.5px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
+  /* The goals of a week, per kind: a tile with its weeks as dots, each a link to its week. */
+  .goal-dot {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    transition: transform 120ms var(--ease-out);
+  }
+  .goal-dot:active {
+    transform: scale(0.92);
+  }
+  .goal-dot:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  .goal-dot > span {
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid var(--kind-ink);
+    border-radius: 999px;
+  }
+  .goal-dot[data-ok="true"] > span {
+    background: var(--kind-ink);
+  }
+  .goal-dot[data-running="true"] > span {
+    border-style: dashed;
+  }
+
+  /* A year of weeks against a goal: a thin mark per week. */
+  .goal-strip {
+    display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding-bottom: 0.3rem;
+  }
+  .goal-strip > span {
+    width: 0.3rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kind-ink) 22%, transparent);
+  }
+  .goal-strip > span[data-ok="true"] {
+    background: var(--kind-ink);
+  }
+
+  /* The shopping calendar: a day per cell, the places shopped at as small signs. */
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .calendar-day {
+    display: flex;
+    min-height: 3.6rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    border-radius: 0.6rem;
+    padding: 0.3rem 0.1rem;
+    background: rgb(35 33 29 / 0.035);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: transform 120ms var(--ease-out);
+  }
+  a.calendar-day:active {
+    transform: scale(0.95);
+  }
+  a.calendar-day:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .calendar-day[data-outside="true"] {
+    background: transparent;
+    color: color-mix(in srgb, var(--color-muted) 55%, transparent);
+  }
+  .calendar-day[data-today="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+    color: var(--color-accent);
+  }
+  .calendar-signs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+  }
+  .calendar-signs > span {
+    display: inline-flex;
+    width: 1.15rem;
+    height: 1.15rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.35rem;
+    background: var(--kind, var(--color-accent-soft));
+    color: var(--kind-ink, var(--color-accent));
+  }
+  .calendar-signs svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    stroke-width: 2.6;
+  }
+
+  /* Another period or the other area: the figures fade in place, so the change is seen. */
+  .stats-in {
+    animation: fade-in 160ms ease both;
+  }
+
+  /* A row of cards to swipe through. It reaches to the edge of the screen on a phone. */
+  /*
+   * The filter of a list of recipes (`FilterChoices`): a few questions with one answer each
+   * (30 November 2026). From the tablet width on, words in the search row, each a short list
+   * at it (`.filter-word`); on a phone one sheet from the foot (`.filter-sheet`, in an
+   * `ActionSheet`). Both lists are plain lines to tick, no pills and no pictograms: the
+   * panel of eleven groups and about 60 pills before it was "too much".
+   */
+  .filter-word {
+    position: relative;
+    flex: none;
+  }
+  .filter-word-head {
+    max-width: 15rem;
+    gap: 0.3rem;
+    padding: 0 0.75rem 0 0.95rem;
+  }
+  .filter-word-head > svg {
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.6;
+    transition: transform 160ms var(--ease-out);
+  }
+  .filter-word[open] > .filter-word-head > svg {
+    transform: rotate(180deg);
+  }
+  /* Placed by script to stay on the screen at either side; long lists scroll inside. */
+  .filter-menu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    z-index: 30;
+    width: 18rem;
+    max-width: calc(100vw - 1.5rem);
+    max-height: min(26rem, 70dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.2rem 0.9rem 0.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: 0 18px 40px -18px rgb(35 33 29 / 0.45);
+  }
+  .filter-word:has(> .filter-menu .filter-fold) > .filter-menu {
+    width: 20rem;
+  }
+  /* A choice: its box, its name, and at the right how many recipes it leaves. */
+  .filter-line {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px dashed var(--color-rule);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-line:first-child {
+    border-top: 0;
+  }
+  .filter-line[aria-pressed="true"] {
+    font-weight: 700;
+  }
+  .filter-line:active {
+    background: var(--color-accent-soft);
+  }
+  .filter-line:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    border-radius: 0.3rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .filter-line:hover .tickbox::before {
+      border-color: var(--color-ink);
+    }
+  }
+  .filter-line-count {
+    flex: none;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .filter-none {
+    padding: 0.6rem 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  /* A question as one line with its answer at the right, unfolding to its lines in place. */
+  .filter-fold {
+    border-top: 1px solid var(--color-rule);
+  }
+  .filter-fold > summary {
+    display: flex;
+    min-height: 2.9rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .filter-fold > .filter-lines {
+    padding-bottom: 0.3rem;
+  }
+  .filter-answer {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .filter-answer-on {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .filter-chevron {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    margin: -0.2rem 0.25rem 0 0;
+    border-right: 2px solid var(--color-muted);
+    border-bottom: 2px solid var(--color-muted);
+    transform: rotate(45deg);
+    transition: transform 160ms var(--ease-out);
+  }
+  .filter-fold[open] > summary .filter-chevron {
+    margin-top: 0.3rem;
+    transform: rotate(225deg);
+  }
+  /* "Weitere Filter" holds folds of its own, set in a little. */
+  .filter-further {
+    padding-left: 0.9rem;
+  }
+  .filter-further .filter-fold > summary {
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+  }
+  /* The phone's sheet: the switches, the questions, and its button always in view. */
+  .filter-sheet {
+    padding: 0 1.1rem 0.5rem;
+  }
+  .filter-sheet > .filter-lines {
+    padding-bottom: 0.2rem;
+  }
+  .filter-sheet > .filter-fold:first-child,
+  .filter-menu > .filter-fold:first-child {
+    border-top: 0;
+  }
+  .action-sheet:has(.filter-sheet-foot) {
+    padding-bottom: 0;
+  }
+  .filter-sheet-foot {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  /* How many are on, on the phone's "Filter": a small green number. */
+  .filter-on-count {
+    display: inline-grid;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    place-items: center;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  /* How many recipes a choice leaves, quietly after its name. */
+  .chip-count {
+    margin-left: 0.1rem;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip-on .chip-count {
+    color: inherit;
+    opacity: 0.75;
+  }
+  .chip > svg {
+    flex: none;
+  }
+  .filter-open-on {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .filter-word-head > svg,
+    .filter-chevron {
+      transition: none;
+    }
+  }
+
+  /*
+   * A food's year on the season page: twelve small months, filled in its kind's colour where
+   * it is harvested, hatched where it comes from storage, the month shown ringed.
+   */
+  .season-bar {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .season-cell {
+    display: grid;
+    height: 1.05rem;
+    place-items: center;
+    border-radius: 0.2rem;
+    background: rgb(35 33 29 / 0.05);
+    color: rgb(35 33 29 / 0.35);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .season-cell[data-state="fresh"] {
+    background: color-mix(in srgb, var(--kind-ink, var(--color-accent)) 72%, var(--color-surface));
+    color: var(--color-surface);
+  }
+  .season-cell[data-state="stored"] {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--kind-ink, var(--color-accent)) 28%, transparent) 0 2px,
+      transparent 2px 4px
+    );
+    color: var(--kind-ink, var(--color-accent));
+  }
+  .season-cell[data-now="true"] {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: 1px;
+  }
+  /*
+   * A part of the season page: one ruled list, a food a row, its name beside its months and
+   * the months in words below, as long as they are. The recipes of the food that is open
+   * take the whole width under its row, and the rows beside it close up (`dense`).
+   */
+  .season-list {
+    display: grid;
+    column-gap: 2rem;
+  }
+  @media (width >= 40rem) {
+    .season-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
+    }
+  }
+  @media (width >= 64rem) {
+    .season-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .season-list > li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .season-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.6rem;
+    transition: transform 120ms var(--ease-out);
+  }
+  .season-row:active {
+    transform: scale(0.985);
+  }
+  .season-name {
+    font-weight: 700;
+    hyphens: auto;
+  }
+  .season-row[aria-current] .season-name {
+    color: var(--color-accent);
+  }
+  .season-words {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .season-open {
+    grid-column: 1 / -1;
+    padding-bottom: 0.75rem;
+  }
+
+  /*
+   * "Fertig" of a recipe photographed: at the foot of the screen while the photos and the
+   * field are above it, on a phone above the sections, where a thumb finds it.
+   */
+  .add-recipe-done {
+    position: sticky;
+    bottom: var(--tabbar-height);
+    z-index: 5;
+    padding-top: 0.75rem;
+    background: linear-gradient(transparent, var(--color-paper) 0.75rem);
+  }
+  @media (width >= 40rem) {
+    .add-recipe-done {
+      bottom: 1rem;
+      padding-bottom: 0;
+    }
+  }
+  /*
+   * "Speichern" of the recipe form: a solid bar across the foot of the screen, its button
+   * clear of the home bar, on a phone standing on the strip of the sections. As a pill
+   * floating over the form it lay on a field at 10 of 13 places of a long recipe on a phone,
+   * and a tap meant for the field saved and left the form (November 2026). The form ends its
+   * height above it.
+   */
+  .save-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 11;
+    padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  @media (width < 40rem) {
+    .save-bar {
+      bottom: var(--tabbar-height);
+      padding-bottom: 0.6rem;
+    }
+  }
+
+  /*
+   * Entdecken while nothing is searched, made for the iPad (October 2026): the tabs of the
+   * categories, the recipe of the day as one band, a row of what there is to do besides
+   * browsing, and shelves of the library's cards or of rows three to a column.
+   */
+  .featured {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+  }
+  @media (width >= 40rem) {
+    .featured {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.25rem;
+    }
+  }
+  .featured-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .side-card {
+    display: flex;
+    height: 100%;
+    min-height: 4.5rem;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: inherit;
+    background: var(--color-surface);
+  }
+  /*
+   * The signs of what there is to do besides browsing, each on a pastel of its own: the blush
+   * of the favourites for the stack (what is kept there becomes a wish), a misty blue for
+   * what is left in the fridge, a warm sand for chance. The tiles themselves are paper.
+   */
+  .tone-stack {
+    --kind: #f5e1e6;
+    --kind-ink: #8a3f56;
+  }
+  .tone-fridge {
+    --kind: #e2ebf2;
+    --kind-ink: #3f5a70;
+  }
+  .feature-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 17rem);
+    gap: 0.6rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: -1rem;
+    padding: 0.1rem 1rem 0.3rem;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .feature-row > * {
+    display: block;
+    border-radius: 1.1rem;
+    scroll-snap-align: start;
+  }
+  /* Four side by side on an iPad: each its sign above its name, so that the words have room. */
+  @media (width >= 46rem) {
+    .feature-row {
+      grid-auto-columns: minmax(0, 1fr);
+      overflow: visible;
+      margin-inline: 0;
+      padding: 0;
+    }
+    .feature-row .side-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+    .feature-row .side-card > :last-child {
+      display: none;
+    }
+  }
+  .tone-chance {
+    --kind: #efe5d3;
+    --kind-ink: #7a5a2e;
+  }
+  .shelf-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .shelf-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: min(84%, 20rem);
+    column-gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.5rem;
+    scroll-padding-inline: 1rem;
+  }
+  .shelf-list > * {
+    scroll-snap-align: start;
+  }
+  .list-row {
+    display: flex;
+    min-height: 4.5rem;
+    align-items: center;
+    gap: 0.8rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    transition: transform 120ms var(--ease-out);
+  }
+  .shelf-list > :nth-child(3n) {
+    border-bottom-color: transparent;
+  }
+  .list-row:active {
+    transform: scale(0.985);
+  }
+  /* A theme in the row "Worauf habt ihr Lust?": its sign, its name and what is behind it. */
+  .theme-tile {
+    display: flex;
+    width: 16rem;
+    height: 100%;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.1rem;
+    background: var(--color-surface);
+  }
+  /*
+   * The Regal: the cookbooks as spines standing on a board, each as tall as it is thick, its
+   * name along it and a bar at its foot for how much of it was cooked. The open one stands a
+   * little forward, outlined in the green.
+   */
+  .bookshelf {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem 0;
+    scroll-padding-inline: 1rem;
+    border-bottom: 0.6rem solid color-mix(in srgb, var(--color-line) 70%, #b9a37e);
+  }
+  .spine {
+    position: relative;
+    display: flex;
+    width: 3.1rem;
+    height: var(--spine-height);
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 0 0.55rem;
+    scroll-snap-align: start;
+    border-radius: 0.35rem 0.35rem 0 0;
+    background: var(--spine);
+    color: var(--spine-ink);
+    box-shadow: inset -0.25rem 0 0 rgb(0 0 0 / 0.05);
+    transition: transform 160ms var(--ease-out);
+  }
+  .spine[aria-current] {
+    transform: translateY(-0.5rem);
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .spine:active {
+    transform: scale(0.97);
+  }
+  /*
+   * The name along the spine, read from the foot upwards as on German books. A long name
+   * takes a second line beside the first; the spine's width keeps it to two. No line clamp:
+   * Safari does not draw one in vertical writing, and laid the names across the spines,
+   * upside down and over each other (October 2026).
+   */
+  .spine-name {
+    display: block;
+    min-height: 0;
+    max-width: 2rem;
+    flex: 1;
+    overflow: hidden;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+  .spine-count {
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  .spine-bar {
+    display: flex;
+    width: 0.4rem;
+    height: 2.2rem;
+    flex: none;
+    flex-direction: column-reverse;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.65);
+  }
+  .spine-bar > i {
+    display: block;
+    background: var(--color-accent);
+  }
+  .cooked-bar {
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .cooked-bar > i {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+  }
+  /* A row of choices that scrolls sideways: a magazine's editions, the tabs of Entdecken. */
+  .tab-row {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    margin-inline: -1rem;
+    padding: 0.1rem 1rem 0.3rem;
+    scroll-padding-inline: 1rem;
+  }
+  .tab-row > * {
+    flex: none;
+  }
+  /*
+   * The open tab looks like a chip that is on: solid green, it stood right above the one
+   * green button of the page, "Einplanen" (November 2026).
+   */
+  .tab-row > [aria-current] {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .tab-row > [aria-current] .chip-picture {
+    color: currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spine[aria-current] {
+      transform: none;
+    }
+  }
+  /*
+   * The recipe stack: one card on the next two, on paper, its pictogram in the ink of its
+   * kind large and pale behind the words, and a stamp for where it is going that grows as it
+   * goes there (`--keep`, `--skip`, `--plan`, set while it is dragged).
+   */
+  .stack {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  /*
+   * On a phone the deck takes what the screen has left between the line above it and its
+   * three buttons above the strip of the sections: taller, the buttons lay under the strip
+   * as the page opened (November 2026).
+   */
+  .stack-deck {
+    position: relative;
+    width: min(100%, 26rem);
+    height: clamp(
+      14rem,
+      calc(100dvh - var(--tabbar-height) - env(safe-area-inset-top) - 24rem),
+      24rem
+    );
+  }
+  @media (width >= 40rem) {
+    .stack-deck {
+      height: clamp(19rem, 46dvh, 24rem);
+    }
+  }
+  .stack-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1.4rem 1.4rem 1.2rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+    box-shadow: 0 1.2rem 2.4rem -1.6rem rgb(35 33 29 / 0.45);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      transform 240ms var(--ease-out),
+      opacity 240ms ease;
+  }
+  .stack-card:active {
+    cursor: grabbing;
+  }
+  /* The cards underneath wait a little smaller, and come forward as the top one goes. */
+  .stack-card[data-depth="1"] {
+    transform: translateY(0.7rem) scale(0.955);
+  }
+  .stack-card[data-depth="2"] {
+    transform: translateY(1.4rem) scale(0.91);
+    opacity: 0.7;
+  }
+  .stack-card[data-depth="1"],
+  .stack-card[data-depth="2"] {
+    pointer-events: none;
+  }
+  .stack-picture {
+    position: absolute;
+    right: -1.5rem;
+    bottom: -1.5rem;
+    width: 11rem;
+    height: 11rem;
+    color: var(--kind-ink, var(--color-muted));
+    opacity: 0.16;
+    rotate: -8deg;
+    stroke-width: 1.4;
+    pointer-events: none;
+  }
+  .stack-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .stack-ingredients {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+  .stack-stamp {
+    position: absolute;
+    z-index: 1;
+    top: 1.1rem;
+    padding: 0.2rem 0.7rem;
+    border: 0.18rem solid currentColor;
+    border-radius: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stack-stamp-keep {
+    left: 1.1rem;
+    color: var(--color-accent);
+    opacity: var(--keep, 0);
+    rotate: -10deg;
+  }
+  .stack-stamp-skip {
+    right: 1.1rem;
+    color: var(--color-muted);
+    opacity: var(--skip, 0);
+    rotate: 10deg;
+  }
+  .stack-stamp-plan {
+    left: 50%;
+    translate: -50% 0;
+    color: var(--color-accent);
+    opacity: var(--plan, 0);
+  }
+  .stack-empty {
+    display: grid;
+    height: 100%;
+    place-content: center;
+    justify-items: center;
+    padding: 1.5rem;
+    border: 1.5px dashed var(--color-line);
+    border-radius: 1.5rem;
+    text-align: center;
+  }
+  /* Three round buttons, as large as the thumb: the same three decisions as the swipes. */
+  .stack-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1.75rem;
+  }
+  .stack-button {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .stack-button > span {
+    display: grid;
+    width: 3.6rem;
+    height: 3.6rem;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    box-shadow: 0 0.5rem 1rem -0.8rem rgb(35 33 29 / 0.4);
+    transition: transform 120ms var(--ease-out);
+  }
+  .stack-button:active > span {
+    transform: scale(0.92);
+  }
+  .stack-button:disabled {
+    opacity: 0.4;
+  }
+  /*
+   * Planned in the green, as everywhere, and put aside in the muted ink: they were the inks
+   * of meat and poultry, which say a kind of meal everywhere else.
+   */
+  .stack-button-skip > span {
+    color: var(--color-muted);
+  }
+  .stack-button-plan > span {
+    color: var(--color-accent);
+  }
+  .stack-button svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  /* The arrow points where the card goes. */
+  .stack-button-plan svg {
+    rotate: -90deg;
+  }
+  .stack-button-keep > span {
+    color: var(--color-accent);
+  }
+  .stack-button:focus-visible > span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /*
+   * How many cards are left and kept, and "Zurück", as tall as the words and close to the
+   * card: its button reaches above and below them, so that the three buttons under the deck
+   * stay above the strip on a 375px phone. Below, it reaches 0.75rem, and no further than the
+   * card's top: its foot lay over the card, and a tap there opened the recipe (November 2026).
+   */
+  .stack-status {
+    display: flex;
+    width: min(100%, 26rem);
+    min-height: 1.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: -0.25rem;
+    font-size: var(--text-sm);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stack-card {
+      transition: opacity 120ms ease;
+    }
+  }
+
+  /* "Was ist noch da?": what is there on the left on an iPad, the recipes beside it. */
+  .fridge {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (width >= 46rem) {
+    .fridge {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: start;
+      gap: 2rem;
+    }
+    .fridge-pick {
+      position: sticky;
+      top: 5rem;
+    }
+  }
+  .fridge-found {
+    margin-top: 0.4rem;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+  }
+  .fridge-found-row {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.9rem;
+    font-weight: 700;
+    text-align: left;
+  }
+  .fridge-found li + li .fridge-found-row {
+    border-top: 1px solid var(--color-line);
+  }
+
+  /*
+   * The roulette: three reels and the spin in one row from an iPad's width on. A reel running
+   * blurs a little in its own direction, the way a fast thing looks; a held one is outlined.
+   */
+  .roulette {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (width >= 40rem) {
+    .roulette {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+  }
+  .roulette-reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .roulette-reel {
+    display: flex;
+    min-width: 0;
+    min-height: 5.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.1rem;
+    background: var(--color-surface);
+    text-align: left;
+    transition: transform 120ms var(--ease-out);
+  }
+  .roulette-reel:active {
+    transform: scale(0.97);
+  }
+  .roulette-reel[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .roulette-reel[data-turning="true"] > :last-child {
+    filter: blur(0.6px);
+    translate: 0 1px;
+  }
+  .roulette-reel:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .roulette-spin {
+    min-height: 3rem;
+    gap: 0.5rem;
+  }
+  @media (width >= 40rem) {
+    .roulette-spin {
+      min-height: auto;
+      padding-inline: 1.5rem;
+    }
+  }
+  .roulette-results {
+    display: grid;
+    column-gap: 1.5rem;
+    transition: opacity 150ms ease;
+  }
+  @media (width >= 46rem) {
+    .roulette-results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 40rem) {
+    .discovery-figures {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* The badges of discovering, in "Statistik": earned in the green, the others pale with a bar. */
+  .badges {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+  }
+  @media (width >= 46rem) {
+    .badges {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .badge-row {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .badge-medal {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-line);
+    color: var(--color-muted);
+  }
+  .badge-row[data-earned="true"] .badge-medal {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .badge-progress {
+    width: 3.5rem;
+    height: 0.35rem;
+    flex: none;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .badge-progress > i {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+  }
+
+  /* On a touch screen the rows scroll under the finger; a bar under each says nothing. */
+  @media (pointer: coarse) {
+    .shelf,
+    .shelf-list,
+    .bookshelf,
+    .tab-row {
+      scrollbar-width: none;
+    }
+    .shelf::-webkit-scrollbar,
+    .shelf-list::-webkit-scrollbar,
+    .bookshelf::-webkit-scrollbar,
+    .tab-row::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .shelf {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.75rem;
+    scroll-padding-inline: 1rem;
+  }
+  .shelf > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/*
+ * The plan answers a tap before the server does: a tap on the week showed only a busy button
+ * until the whole page came back, and planning felt slow (November 2026). A form says what
+ * it does (`data-does`), its button carries `data-pending` while it is on its way
+ * (`SubmitButton`), and styles alone show what the tap did. The server's page replaces it;
+ * it ends by itself when the form is answered, also when the server refuses. Outside the
+ * layers, as it has to win over the utilities on the same elements. Nothing travels, so less
+ * motion changes nothing: a short fade at most, which less motion keeps.
+ */
+/* A form of the meal's pane goes with the pane, at once: the meal says what it did until the
+   page comes back (`data-doing` on its pen, `MealPen`). "Übernehmen": rule and reasons go,
+   the suggestion reads as planned. Edge and fill: `.meal-cell`, `.meal-complete`. */
+.meal-cell:has(> [data-doing="plan"]) .suggestion {
+  border-color: transparent;
+  padding: 0;
+}
+.meal-cell:has(> [data-doing="plan"]) .suggestion > :not(.suggestion-title) {
+  display: none;
+}
+.meal-cell:has(> [data-doing="plan"]) .suggestion .dish-name {
+  color: var(--color-ink);
+}
+/* "Entfernen", and "Ersetzen" for what is replaced: what the meal holds pales and is struck
+   out. While it is emptied nothing else in it can be tapped. */
+.meal-cell:has(> [data-doing="clear"]) {
+  pointer-events: none;
+}
+.meal-cell:has(> [data-doing="clear"]) > :not(.eyebrow, .pen-button, dialog),
+.meal-cell:has([data-does="place"] [data-pending]) > :not(.eyebrow, .meal-actions),
+.meal-cell:has(> [data-doing="clear"])::before,
+.meal-cell:has(> [data-doing="clear"])::after,
+.meal-cell:has([data-does="place"] [data-pending])::before {
+  opacity: 0.45;
+  transition: opacity 150ms ease;
+}
+.meal-cell:has(> [data-doing="clear"]) > :not(.eyebrow, .pen-button, dialog),
+.meal-cell:has([data-does="place"] [data-pending]) > :not(.eyebrow, .meal-actions) {
+  text-decoration: line-through;
+}
+/* "Hier einplanen", "Ersetzen", "Dazu einplanen": the recipe's title stands where its button
+   was, as tall. An open or replaced meal takes the recipe's kind as its edge: `.meal-cell`. */
+.meal-actions:has(:is([data-does="place"], [data-does="add"]) [data-pending]) > form {
+  display: none;
+}
+.meal-actions:has(:is([data-does="place"], [data-does="add"]) [data-pending])::before {
+  content: attr(data-landing);
+  display: flex;
+  min-height: 2.6rem;
+  align-items: center;
+  font-weight: 700;
+  animation: fade-in 150ms var(--ease-out);
+}
+
+/*
+ * The week as a board, from 64rem on: a laptop, an iPad held across. On those screens the
+ * week was a long page, the plan three screens down; the paper plan on the fridge shows the
+ * whole week at once (25 November 2026). Seven columns, Monday first, a row for lunch and
+ * one for dinner, ruled across, Sunday's coffee a short row of its own under dinner. Above
+ * it the greeting and the week's count beside "Heute", and one row of the views, the week's
+ * arrows and the plan's actions, so that the whole week fits under the header at 1024 by
+ * 768. Outside the layers: it has to win over the utilities of the list it is below 64rem.
+ */
+@media (width >= 64rem) {
+  .week-page {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 22rem);
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .week-page > * {
+    grid-column: 1 / -1;
+  }
+  .week-page .week-title {
+    grid-row: 1;
+    grid-column: 1 / 4;
+  }
+  .week-page .today-card {
+    grid-row: 1 / span 2;
+    grid-column: 4;
+    align-self: start;
+  }
+  .week-page .week-balance {
+    grid-row: 2;
+    grid-column: 1 / 4;
+  }
+  .week-page:not(:has(.today-card)) :is(.week-title, .week-balance) {
+    grid-column: 1 / -1;
+  }
+  .week-page .week-views {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .week-page .week-nav {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .week-page .plan-actions {
+    grid-row: 3;
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+  /* A recipe being placed says so where the views and the actions stood. */
+  .week-page .week-placing {
+    grid-row: 3;
+    grid-column: 3 / -1;
+  }
+  .week-page .week-sheet {
+    grid-row: 4;
+  }
+
+  .week-board {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto;
+  }
+  .week-board > li {
+    border: 0;
+  }
+  /* A day is a column: its name, its lunch, its dinner, on the board's own rows. */
+  .week-board > .week-day {
+    grid-row: 1 / span 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .week-board > .week-day:not([data-weekday="1"]) {
+    border-left: 1px solid var(--color-rule);
+  }
+  .week-day > h2 {
+    padding: 0.5rem 0.4rem 0.45rem 0.9rem;
+  }
+  /* No boxes: ruled lines between the rows, the kind's edge as on the list. */
+  .week-day > .meal-cell {
+    padding: 0.45rem 0.4rem 0.55rem 0.9rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .week-day > .meal-cell[class*="kind-"]::before {
+    top: 0.55rem;
+    bottom: 0.55rem;
+    left: 0.35rem;
+  }
+  /* A dish in three lines at most, breaking where a compound joins (`.dish-name`). */
+  .week-board .dish-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .week-board .suggestion {
+    padding-bottom: 0.5rem;
+  }
+  /*
+   * Quiet cells (29 November 2026): the week on the board read as too full. Lunch and dinner
+   * are named once, in Monday's column at the board's left edge; elsewhere the line keeps its
+   * place, so that the dishes of a row stand level. A suggestion is its name in lighter ink;
+   * an open place is a quiet "+"; the persons are said only where they are not the
+   * household's. What changes a meal is in its pane (30 November 2026).
+   */
+  .week-board > .week-day:not([data-weekday="1"]) .meal-label {
+    visibility: hidden;
+  }
+  .week-board .suggestion .dish-name {
+    color: var(--color-muted);
+  }
+  .week-board .usual-servings {
+    display: none;
+  }
+  /* An open place is as tall as a planned one: its quiet "+" stands at its foot. */
+  .week-board .meal-cell {
+    min-height: 5.5rem;
+  }
+
+  /*
+   * While planning a meal can be picked up: it is not selected as text, and a finger held
+   * on it shows no callout. Pointed at with a mouse, it says so and is tinted; nothing moves.
+   */
+  .week-board[data-planning] [data-slot] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .week-board[data-planning] [data-slot] a {
+    -webkit-touch-callout: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .week-board[data-planning] [data-slot][data-place] {
+      cursor: grab;
+    }
+    .week-board[data-planning]:not([data-dragging]) [data-slot]:hover {
+      background: rgb(35 33 29 / 0.035);
+    }
+  }
+
+  /*
+   * A meal picked up lifts off the sheet, a little larger and with a shadow, and follows the
+   * pointer (`WeekBoard`, a transform only). The places it can go to are dashed, the one under
+   * the pointer is tinted, and the caption above the meal says what a drop does there.
+   */
+  .week-board[data-dragging],
+  .week-board[data-dragging] * {
+    cursor: grabbing;
+  }
+  .week-board[data-dragging] [data-place]:not([data-lifted]) {
+    outline: 1.5px dashed color-mix(in oklab, var(--color-accent) 35%, transparent);
+    outline-offset: -0.3rem;
+    border-radius: 0.6rem;
+  }
+  .week-board[data-dragging] [data-place][data-over] {
+    outline-style: solid;
+    outline-color: color-mix(in oklab, var(--color-accent) 70%, transparent);
+    background: color-mix(in oklab, var(--color-accent-soft) 70%, transparent);
+  }
+  .week-board[data-dragging] [data-place][data-over][data-refused] {
+    outline-color: var(--color-warn);
+    background: color-mix(in oklab, var(--color-warn-soft) 70%, transparent);
+  }
+  .week-board [data-lifted] {
+    z-index: 5;
+    border-top-color: transparent;
+    border-radius: 0.6rem;
+    background: var(--color-surface);
+    box-shadow:
+      0 2px 6px rgb(35 33 29 / 0.08),
+      0 18px 34px -16px rgb(35 33 29 / 0.5);
+    will-change: transform;
+  }
+  .week-board [data-landing] {
+    z-index: 4;
+  }
+  .board-caption {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    margin-top: -0.35rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    color: var(--color-surface);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+  .board-caption[data-refused] {
+    background: var(--color-warn);
+  }
+}
+
+/*
+ * The map of the supermarkets (`LiveMap`, and `SupermarketMap` before its script loads).
+ * Outside the layers: Leaflet's own stylesheet has none and would win over them. The tiles
+ * of OpenStreetMap are tinted towards the paper of the app, quieter and warmer, so that the
+ * green rings of the household's markets are what stands out.
+ */
+.map-tiles {
+  filter: grayscale(0.7) sepia(0.28) saturate(0.85) brightness(1.06) contrast(0.88);
+}
+.leaflet-container {
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.leaflet-container :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.map-mark-anchor {
+  background: none;
+  border: 0;
+}
+.map-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--color-muted);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgb(35 33 29 / 0.18);
+  transition: transform 160ms var(--ease-out);
+}
+.map-mark img {
+  object-fit: contain;
+  pointer-events: none;
+}
+.map-mark-none {
+  opacity: 0.88;
+}
+.map-mark-more,
+.map-mark-main {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 2px 6px rgb(35 33 29 / 0.25);
+}
+.map-mark-selected {
+  opacity: 1;
+  transform: scale(1.15);
+}
+.map-mark-star {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  display: flex;
+  width: 1.05rem;
+  height: 1.05rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+}
+.map-button {
+  display: flex;
+  width: 2.6rem;
+  height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  line-height: 1;
+  box-shadow: 0 1px 3px rgb(35 33 29 / 0.15);
+}
+/* "Alle": a word, not a sign. */
+.map-button-words {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.map-button:active {
+  background: var(--color-accent-soft);
+}
+.map-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* The market tapped on the map: its card comes up a little from the map's lower edge. */
+.map-card {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 200ms var(--ease-drawer);
+}
+@starting-style {
+  .map-card {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-mark {
+    transition: none;
+  }
+  .map-card {
+    transition: opacity 160ms ease;
+  }
+}
+
+/*
+ * A line's actions in the shop (`ActionRow`): the bin, the pen and the arrow quiet at the end
+ * of the row, in the ink's grey, so that the name is what is read. A swipe moves the row
+ * with the finger and shows underneath what letting go will do: green "Gekauft" to the
+ * right, the bin to the left: on a note "Haben wir noch", for this week only.
+ */
+@layer components {
+  .swipe-row {
+    position: relative;
+    display: grid;
+    /* As wide as the row, whatever its words: a word wider than the text's column widened
+       the column, and the signs moved out by up to 29px and were cut off at 375px. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    overflow-x: clip;
+    touch-action: pan-y;
+    transition:
+      grid-template-rows 160ms var(--ease-out),
+      opacity 120ms ease,
+      display 160ms allow-discrete;
+  }
+  /*
+   * A line removed folds away: its height closes and it fades, so the lines below move up
+   * instead of jumping. Short, as it happens often in the shop. One removed before the page
+   * was drawn is simply not there.
+   */
+  .swipe-row[data-gone] {
+    display: none;
+    grid-template-rows: 0fr;
+    border-bottom-color: transparent;
+    opacity: 0;
+  }
+  .swipe-row[data-gone] > .swipe-face {
+    min-height: 0;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .swipe-row {
+      transition:
+        opacity 120ms ease,
+        display 120ms allow-discrete;
+    }
+  }
+  .swipe-under {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1rem;
+    font-weight: 700;
+  }
+  .swipe-under > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .swipe-row[data-swipe="right"] .swipe-under {
+    display: flex;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .swipe-row[data-swipe="left"] .swipe-under {
+    display: flex;
+    justify-content: flex-end;
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+  /* On a note the left is "Haben wir noch": nothing is lost, so no warning colour. */
+  .swipe-row[data-at-home][data-swipe="left"] .swipe-under {
+    background: color-mix(in oklab, var(--color-ink) 7%, var(--color-surface));
+    color: var(--color-ink);
+  }
+  .swipe-row[data-swipe="right"] .swipe-remove,
+  .swipe-row[data-swipe="left"] .swipe-buy {
+    display: none;
+  }
+  .swipe-face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  /* Only while it moves does the row carry the paper it lies on, over what is underneath. */
+  .swipe-row[data-swipe="right"] .swipe-face,
+  .swipe-row[data-swipe="left"] .swipe-face {
+    background: var(--row-paper, var(--color-surface));
+  }
+  .tick-line .swipe-face {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .store-view .swipe-row {
+    --row-paper: var(--color-paper);
+  }
+  .store-view .swipe-face {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  /* A row being swiped is not being pressed: no highlight under the finger. */
+  .swipe-row[data-swipe="right"] .store-row:active,
+  .swipe-row[data-swipe="left"] .store-row:active {
+    background: transparent;
+  }
+  .store-view .moved-line {
+    padding-inline: 0.5rem;
+  }
+  /* "Speichern" and "So lassen" at the foot of the welcome, over the page as it scrolls. */
+  .welcome-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--color-paper) 70%, transparent);
+  }
+  .welcome-actions > .btn {
+    flex: 1;
+  }
+  @media (width >= 40rem) {
+    .welcome-actions > .btn {
+      flex: none;
+    }
+  }
+  .row-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  /*
+   * On a note the actions stand at the end of the line's first row, beside its text; what an
+   * opened line holds runs underneath them, the whole width of the note. Beside them it was
+   * a narrow column on a phone, its fields and buttons one under the other (October 2026).
+   * The text stops short of them, and they keep a little room apart, each still 44px: the
+   * text ran on under them, so that a tap beside a short line hit a sign instead of opening
+   * the line, and the signs touched (November 2026).
+   */
+  .tick-line {
+    --sign: 2.6rem;
+    --sign-gap: 0.3rem;
+  }
+  .tick-line .row-actions {
+    position: absolute;
+    top: -0.025rem;
+    right: 0;
+    gap: var(--sign-gap);
+  }
+  .tick-line .row-actions .icon-button {
+    width: var(--sign);
+    height: var(--sign);
+  }
+  .tick-line summary {
+    margin-right: calc(3 * (var(--sign) + var(--sign-gap)));
+  }
+  .tick-line .swipe-face:not(:has(.row-actions > :nth-child(3))) summary {
+    margin-right: calc(2 * (var(--sign) + var(--sign-gap)));
+  }
+  @media print {
+    .tick-line summary,
+    .tick-line .swipe-face:not(:has(.row-actions > :nth-child(3))) summary {
+      margin-right: 0;
+    }
+  }
+
+  /* Bought on another note now: said quietly where it was, "Eier → Di". */
+  .moved-line {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-muted);
+  }
+
+  .chip[data-on="true"] {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  /*
+   * A sheet from the foot of the screen, over the dimmed note: what was bought instead, or
+   * where it is bought. Its top can be pulled down.
+   */
+  .action-sheet {
+    width: 100%;
+    max-width: 34rem;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 -12px 30px -14px rgb(35 33 29 / 0.35);
+  }
+  .action-sheet::backdrop {
+    background: rgb(35 33 29 / 0.38);
+  }
+  .action-sheet[open] {
+    animation: sheet-up 280ms var(--ease-drawer) both;
+  }
+  .action-sheet[open]::backdrop {
+    animation: fade-in 200ms ease-out both;
+  }
+  .action-sheet.going {
+    animation: sheet-down 200ms var(--ease-drawer) both;
+  }
+  .action-sheet-head {
+    padding: 0.5rem 1rem 0.5rem;
+    touch-action: none;
+  }
+  .action-sheet-grip {
+    display: block;
+    width: 2.25rem;
+    height: 0.3rem;
+    margin: 0 auto 0.6rem;
+    border-radius: 999px;
+    background: rgb(35 33 29 / 0.18);
+  }
+  /*
+   * From the tablet width on, a sheet opened by a pen hangs at it as a panel (`ActionSheet`
+   * with an anchor, placed by script): across the whole width of an iPad it was far from
+   * the meal it was about (decided on 25 November 2026). No dimming, as the row's menu.
+   */
+  .action-sheet[data-at-anchor] {
+    position: fixed;
+    width: 21rem;
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 1rem);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: 0 16px 34px -14px rgb(35 33 29 / 0.45);
+  }
+  .action-sheet[data-at-anchor][open] {
+    animation: menu-in 160ms var(--ease-out) both;
+  }
+  .action-sheet[data-at-anchor]::backdrop {
+    background: transparent;
+  }
+  .action-sheet[data-at-anchor].going {
+    animation: fade-out 160ms ease both;
+  }
+  .action-sheet[data-at-anchor] .action-sheet-grip {
+    display: none;
+  }
+  .action-sheet[data-at-anchor] .action-sheet-head {
+    padding-top: 0.75rem;
+    touch-action: auto;
+  }
+  /*
+   * A meal's pane on an iPad and a laptop (`ActionSheet` as a `pane`): down the right edge,
+   * as tall as the screen, beside the week, which makes room for it (`.app-shell`), so that
+   * the meal stays in sight and the next one is a tap away (30 November 2026). It comes in
+   * from the right and goes back there.
+   */
+  .action-sheet[data-pane] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    width: var(--pane-width);
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: 1px solid var(--color-line);
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 1rem 0 0 0;
+    box-shadow: -18px 0 36px -30px rgb(35 33 29 / 0.4);
+  }
+  .action-sheet[data-pane][open] {
+    animation: pane-in 260ms var(--ease-drawer) both;
+  }
+  .action-sheet[data-pane].going {
+    animation: pane-out 200ms var(--ease-drawer) both;
+  }
+  .action-sheet[data-pane] .action-sheet-grip {
+    display: none;
+  }
+  .action-sheet[data-pane] .action-sheet-head {
+    padding: 1rem 1rem 0.75rem 1.25rem;
+    touch-action: auto;
+  }
+  /* Opened again as it was after the page came back: no entrance. */
+  .action-sheet[data-still][open],
+  .action-sheet[data-still][open]::backdrop {
+    animation: none;
+  }
+
+  /*
+   * The one pen of a planned meal, as large as a finger, without making the line taller.
+   * What it opens is a sheet of rows (`MealPen`), as the menu of a row on a note is.
+   */
+  .pen-button {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin: -0.55rem -0.6rem -0.55rem 0;
+    border-radius: 999px;
+    color: var(--color-muted);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pen-button:active,
+  .pen-button[aria-expanded="true"] {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .pen-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  /* Beside the stepper, as tall as it, where the stepper stays on the line. */
+  @media (width >= 46rem) and (height >= 30rem) {
+    .pen-button {
+      margin-block: 0;
+    }
+  }
+  .pen-rows {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0.5rem 0.75rem;
+  }
+  /*
+   * The chooser in a meal's pane (`ChooserPane`): the pane is narrow, so a recipe's row is its
+   * name, its facts and its button, without the tinted square of its kind, which took a fifth
+   * of the row (6 December 2026). What was just picked stands above it, ticked.
+   */
+  .chooser-pane {
+    padding: 0 0.5rem;
+  }
+  .chooser-pane li > a > .badge {
+    display: none;
+  }
+  .chooser-pane li {
+    gap: 0.5rem;
+    padding: 0.7rem 0.85rem;
+  }
+  /*
+   * Its search on a line of its own, and the filter's words two by two below it, in equal
+   * halves: in the pane's 21rem they went on beside the field in three ragged lines, "Mehr"
+   * alone in the last (picked from drafts on 7 December 2026).
+   */
+  .chooser-pane form > label {
+    flex-basis: 100%;
+  }
+  .chooser-pane form .filter-word {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+  }
+  .chooser-pane form .filter-word-head {
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+  }
+  .chooser-done {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  .chooser-done > svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+  .pen-row,
+  .pen-row-block {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.75rem;
+    border-radius: 0.65rem;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pen-row-block {
+    padding-block: 0.35rem;
+  }
+  .pen-row > svg,
+  .pen-row-block > svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: none;
+    color: var(--color-muted);
+  }
+  .pen-row:active,
+  .pen-row[aria-expanded="true"] {
+    background: rgb(35 33 29 / 0.07);
+  }
+  .pen-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .pen-row.text-danger > svg {
+    color: var(--color-danger);
+  }
+  .pen-fold {
+    padding: 0.25rem 0.75rem 0.75rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pen-button:hover {
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+    }
+    .pen-row:hover {
+      background: rgb(35 33 29 / 0.05);
+    }
+    .move-place:not([data-own]):hover {
+      background: rgb(35 33 29 / 0.09);
+    }
+  }
+
+  /*
+   * On an iPad and a laptop the meal is its pen as a whole (`MealPen`, `whole`): a button
+   * over the meal, with nothing to see but a quiet "+" on an open one. Pointed at, the meal
+   * is tinted; while its pane is open it is marked, so that the week shows which meal the
+   * pane is about.
+   */
+  .pen-whole {
+    position: absolute;
+    inset: 0.15rem;
+    z-index: 1;
+    width: auto;
+    height: auto;
+    align-items: flex-end;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0.4rem;
+    border-radius: 0.6rem;
+    color: color-mix(in oklab, var(--color-muted) 60%, transparent);
+    /* A tint over the meal that leaves its words as dark as they are. */
+    mix-blend-mode: multiply;
+  }
+  /* On the list of an iPad upright a meal has no padding above its name: the ring goes round it. */
+  @media (width < 64rem) {
+    .pen-whole {
+      inset: -0.4rem -0.5rem -0.4rem 0.4rem;
+    }
+  }
+  .pen-whole:active,
+  .pen-whole[aria-expanded="true"] {
+    background: color-mix(in oklab, var(--color-accent-soft) 55%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pen-whole:hover {
+      background: rgb(35 33 29 / 0.035);
+      color: var(--color-accent);
+    }
+    .pen-whole[aria-expanded="true"]:hover {
+      background: color-mix(in oklab, var(--color-accent-soft) 55%, transparent);
+    }
+  }
+
+  /*
+   * "Auf einen anderen Tag": the week as a small grid, each day a row of its lunch and
+   * dinner. Each place is a radio button, as tall as a finger, its dish cut to one line.
+   */
+  .move-grid {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .move-place {
+    display: flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0 0.6rem;
+    border-radius: 0.6rem;
+    background: rgb(35 33 29 / 0.05);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .move-place:has(input:checked) {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .move-place:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  /* The meal's own place: marked, and not a place to go. */
+  .move-place[data-own] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+    font-weight: 700;
+    cursor: default;
+  }
+  .choice-row {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-row:active {
+    background: rgb(35 33 29 / 0.05);
+  }
+  .choice-row:has(input:checked) {
+    font-weight: 700;
+  }
+  .choice-row:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .choice-check {
+    display: flex;
+    width: 1.5rem;
+    color: var(--color-accent);
+    opacity: 0;
+  }
+  .choice-row:has(input:checked) .choice-check {
+    opacity: 1;
+  }
+
+  /*
+   * What was just decided, with "Widerrufen", for a few seconds at the foot of the screen,
+   * clear of the iPhone's home bar.
+   */
+  .undo-bar {
+    position: fixed;
+    inset: auto max(0.75rem, env(safe-area-inset-right)) calc(0.75rem + var(--screen-foot))
+      max(0.75rem, env(safe-area-inset-left));
+    width: auto;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 0.35rem 0.35rem 0.35rem 1rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--color-ink);
+    color: var(--color-surface);
+    box-shadow: 0 14px 30px -14px rgb(35 33 29 / 0.6);
+  }
+  @media (width >= 40rem) {
+    .undo-bar {
+      bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+  }
+  /*
+   * In "Jetzt einkaufen" it stands above the view's own button at the foot ("Fertig",
+   * "Einkauf erledigt"), which it covered for five seconds after each decision on a phone
+   * (25 November 2026).
+   */
+  body:has(.store-view[open]) .undo-bar {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  /*
+   * It rises when it first appears and goes down when it goes. While it stays, the next
+   * decision only changes its words: shown afresh for each, its rise started again from
+   * nothing, and quick swipes made it jump (October 2026). A transition, not keyframes.
+   */
+  .undo-bar {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 160ms ease,
+      transform 160ms var(--ease-out),
+      overlay 160ms allow-discrete,
+      display 160ms allow-discrete;
+  }
+  .undo-bar:popover-open {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
+  }
+  @starting-style {
+    .undo-bar:popover-open {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  .undo-button {
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    color: #cfe3dc;
+    font-weight: 700;
+  }
+  .undo-button:active {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+@keyframes pane-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes pane-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-sheet[open] {
+    animation: fade-in 160ms ease both;
+  }
+  /* It still fades in and out, but does not rise. */
+  .undo-bar,
+  .undo-bar:popover-open {
+    transform: none;
+  }
+  .action-sheet.going,
+  .action-sheet[data-pane].going {
+    animation: fade-out 160ms ease both;
+  }
+  .action-sheet[data-pane][open] {
+    animation: fade-in 160ms ease both;
+  }
+  .action-sheet[data-still][open] {
+    animation: none;
+  }
+}
+
+/*
+ * While a meal's pane is open, the week makes room for it: it ends where the pane begins,
+ * what is above it keeps its width, as a document beside its inspector on an iPad. On the
+ * board a day keeps 7.5rem, and the week scrolls sideways where seven do not fit beside the
+ * pane: narrower, dishes broke into syllables at 1180px (30 November 2026). As the pane
+ * goes, the week has its width back. Outside the layers, as it has to win over utilities.
+ */
+.week-page:has(.action-sheet[data-pane][open]:not(.going)) .week-sheet {
+  margin-right: max(0px, calc(var(--pane-width) + 1rem - (100vw - 100%) / 2));
+}
+@media (width >= 64rem) {
+  .week-page:has(.action-sheet[data-pane][open]:not(.going)) .week-board {
+    grid-template-columns: repeat(7, minmax(7.5rem, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}
+
+/*
+ * The shape of a page on its way, at once: a tap is answered before the page arrives. After a
+ * delay of 150ms, the household saw nothing happen and tapped again (October 2026).
+ */
+.page-loading {
+  animation: none;
+}
+/*
+ * A page on its way (`NavigationProgress`): a thin line of the green runs along the top
+ * edge until it is there. It appears after 60ms, so that a page from the browser's memory
+ * does not flash it.
+ */
+.nav-progress {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0;
+  z-index: 30;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.nav-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: translateX(-100%);
+}
+html[data-navigating] .nav-progress {
+  opacity: 1;
+  transition-delay: 60ms;
+}
+html[data-navigating] .nav-progress::before {
+  animation: nav-progress 1100ms var(--ease-in-out) 60ms infinite;
+}
+@keyframes nav-progress {
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still there, but it does not run: the whole width, faint. */
+  html[data-navigating] .nav-progress::before {
+    width: 100%;
+    animation: none;
+    transform: none;
+    opacity: 0.5;
+  }
+}
+.loading-bar {
+  border-radius: 0.5rem;
+  background: rgb(35 33 29 / 0.06);
+}
+/*
+ * Waiting, it breathes: a shape that stood still read as a page that was there but empty,
+ * and the household did not see that anything was loading (October 2026). Only after a
+ * moment, so that a page that comes quickly does not flicker.
+ */
+.page-loading :is(.loading-bar, .sheet, .card) {
+  animation: loading-breathe 900ms ease-in-out 250ms infinite alternate;
+}
+@keyframes loading-breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loading :is(.loading-bar, .sheet, .card) {
+    animation: none;
+  }
+}
+
+/*
+ * A page comes in softly. Whoever asked for less motion gets none. Where it starts is read
+ * from the element (`--page-in-*`), so that the way in can change without a new animation.
+ */
+@keyframes page-in {
+  from {
+    opacity: var(--page-in-opacity, 0);
+    transform: translate(var(--page-in-x, 0), var(--page-in-y, 6px));
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes busy-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes busy-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes busy-hide {
+  to {
+    color: transparent;
+  }
+}
+@keyframes busy-hide-img {
+  to {
+    opacity: 0;
+  }
+}
+/* Asked for less motion, the ring stands still: it still says the tap was taken. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .chip, .icon-button)[data-pending]::after {
+    animation: busy-show 120ms ease 150ms forwards;
+  }
+}
+@keyframes note-down {
+  from {
+    transform: translateY(-105%) rotate(-3deg);
+  }
+}
+@keyframes note-up {
+  to {
+    transform: translateY(-105%) rotate(2deg);
+  }
+}
+@keyframes rub-out {
+  to {
+    opacity: 0;
+    filter: blur(1.5px);
+  }
+}
+@keyframes rubber {
+  0% {
+    top: 2%;
+    left: 4%;
+    rotate: -16deg;
+  }
+  20% {
+    top: 14%;
+    left: 78%;
+    rotate: -24deg;
+  }
+  40% {
+    top: 32%;
+    left: 8%;
+    rotate: -12deg;
+  }
+  60% {
+    top: 52%;
+    left: 76%;
+    rotate: -24deg;
+  }
+  80% {
+    top: 74%;
+    left: 10%;
+    rotate: -12deg;
+  }
+  100% {
+    top: 94%;
+    left: 80%;
+    rotate: -20deg;
+    opacity: 0;
+  }
+}
+/* From close by, not from far away: at 0.8 the note seemed to come out of nowhere. */
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+/* Back down the way it came up (`leaveSheet`, 200ms). */
+@keyframes sheet-down {
+  to {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+.store-view.going {
+  animation: sheet-down 200ms var(--ease-drawer) both;
+}
+/* A timer that has ended flashes between the amber and its pastel (`.cook-timer`). */
+@keyframes timer-ring {
+  50% {
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+/*
+ * A week ahead planned to its last meal (`WeekDone`): a stamp is pressed onto the screen and
+ * the colours of the kinds of meals fly off it, then all of it fades. Rare and meant to be
+ * seen, so it may take longer than the rest: 1.8 seconds in all.
+ */
+.week-done {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+.week-done.celebrating {
+  display: grid;
+}
+.week-done > * {
+  grid-area: 1 / 1;
+}
+.week-done-stamp {
+  display: grid;
+  rotate: -7deg;
+  padding: 0.6rem 1.3rem 0.7rem;
+  border: 3px solid var(--color-accent);
+  border-radius: 0.8rem;
+  background: rgb(255 253 249 / 0.94);
+  box-shadow: 0 18px 40px -18px rgb(35 33 29 / 0.5);
+  color: var(--color-accent);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-align: center;
+  animation:
+    week-stamp 420ms var(--ease-out) both,
+    fade-out 320ms ease 1500ms forwards;
+}
+.week-done-stamp small {
+  margin-top: 0.25rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+.week-done-piece {
+  width: 0.7rem;
+  height: 0.45rem;
+  border-radius: 0.15rem;
+  animation: week-piece 1100ms var(--ease-out) 120ms both;
+}
+.week-done-piece[data-round] {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+}
+@keyframes week-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+}
+@keyframes week-piece {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) rotate(var(--turn));
+  }
+}
+/* Asked for less motion: the stamp is simply there for a moment, and nothing flies. */
+@media (prefers-reduced-motion: reduce) {
+  .week-done-stamp {
+    animation:
+      fade-in 200ms ease both,
+      fade-out 320ms ease 1500ms forwards;
+  }
+  .week-done-piece {
+    display: none;
+  }
+}
+/* What a fold holds comes out of it: a short fade and a little drop. */
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+details[open] > :not(summary) {
+  animation: unfold 200ms var(--ease-out);
+}
+/*
+ * A line ticked off goes under "Gekauft" at the end of its note (`TickedLast`): it folds out
+ * of its place as a removed line does (`data-gone`) and unfolds there. Asked for less
+ * motion, it simply moves. What is bought lies paler, so that what is open is what is read.
+ */
+.swipe-row[data-arrived] {
+  animation: unfold 200ms var(--ease-out);
+}
+.ticked-part .swipe-face {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row[data-arrived] {
+    animation: none;
+  }
+}
+/*
+ * Only before and while it runs: kept to its end, the motion left every page on a layer of
+ * its own, which the iPhone drew over the bar of the sections, then at the foot (October
+ * 2026).
+ */
+main > *,
+.page > * {
+  animation: page-in 220ms var(--ease-out) backwards;
+}
+main > .page {
+  animation: none;
+}
+
+/*
+ * Einkauf on a wide screen, an iPad held across or a laptop: the notes of the week at the
+ * left and the open note beside them (`.panes`), as Notes and Reminders show a list and its
+ * item. Each pane scrolls on its own under the header; the page itself stands still, from
+ * the header down to the screen's foot. Unlayered, over the frame's own sizes: the frame is
+ * every page's, and only this one is held to the screen. Below 64rem, a phone and an iPad
+ * upright, the page is one column as before.
+ */
+@media (width >= 64rem) {
+  .app-shell:has(.panes) {
+    display: flex;
+    height: calc(100dvh - env(safe-area-inset-top));
+    min-height: 0;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .app-shell:has(.panes) > :is(.app-header, .install-hint, main) {
+    width: 100%;
+  }
+  .app-shell:has(.panes) :is(main, .page, .page > *) {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .panes {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: 21rem minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 1rem;
+  }
+  /* Its end clears the iPad's home bar, as a page's foot does. */
+  .panes > * {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  /* Room for the sheet's edge and the pad's shadow, which the pane would cut off. */
+  .panes > .pane-note {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+  /*
+   * Another note chosen is there at once, with a short fade instead of the picked-up note's
+   * zoom from 95%: scaling in on every tap read as a web page's effect (25 November 2026).
+   */
+  .panes .zoom-in {
+    animation: fade-in 100ms ease backwards;
+  }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: reduce) {
+  .panes .zoom-in {
+    animation: none;
+  }
+}
+/*
+ * The animation itself is never switched, only where it starts: a change of its name starts
+ * it again. Switched off while a page moved, the content faded in a second time the moment
+ * the move ended, once after every tap on a section (October 2026).
+ */
+/* Stepped back in the history (`BackToList`), which names no transition: from the left. */
+html[data-going="back"] .page > * {
+  --page-in-x: -1.25rem;
+  --page-in-y: 0;
+}
+/* Led there by a link that names how (`transitionTypes`): the transition moves it instead. */
+:root:active-view-transition .page > * {
+  --page-in-opacity: 1;
+  --page-in-x: 0;
+  --page-in-y: 0;
+}
+/*
+ * From one page to the next. The old one is gone at once, the new one comes in from the
+ * side the link points to: from the right going in or to a section further right, from
+ * the left going back. Another view of the same page fades in. The box itself does not
+ * morph between two heights: the new page simply stands where it will stay.
+ *
+ * The old page is not drawn at all: Safari draws the picture of an old page over everything
+ * else, the header included, whatever its z-index (the bar of the sections at the foot in
+ * October 2026). One picture
+ * less to move is also what the iPhone needed to move the new one smoothly.
+ */
+::view-transition-group(.nav-forward),
+::view-transition-group(.nav-back),
+::view-transition-group(.nav-swap),
+::view-transition-group(.nav-tab-forward),
+::view-transition-group(.nav-tab-back) {
+  animation: none;
+}
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back),
+::view-transition-old(.nav-swap),
+::view-transition-old(.nav-tab-forward),
+::view-transition-old(.nav-tab-back) {
+  display: none;
+}
+/*
+ * Going in or back: a short way. A light blur at the start joined the two pages in Chrome,
+ * but drawing it over a whole page stuttered on the iPhone (October 2026).
+ */
+::view-transition-new(.nav-forward) {
+  animation: page-from-right 240ms var(--ease-out) both;
+}
+::view-transition-new(.nav-back) {
+  animation: page-from-left 240ms var(--ease-out) both;
+}
+/*
+ * The pill of a segmented control slides across between the root and the page, so that the
+ * words of the views stay on top of it while it moves.
+ */
+::view-transition-group(.segment-pill) {
+  z-index: 1;
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-in-out);
+}
+/* A pill whose page goes, without one on the next, goes with it; one that comes, comes with its page. */
+::view-transition-old(.segment-pill):only-child {
+  display: none;
+}
+::view-transition-new(.segment-pill):only-child {
+  animation: fade-in 200ms ease both;
+}
+::view-transition-group(.nav-forward),
+::view-transition-group(.nav-back),
+::view-transition-group(.nav-swap),
+::view-transition-group(.nav-tab-forward),
+::view-transition-group(.nav-tab-back) {
+  z-index: 2;
+}
+/*
+ * The header and, on a phone, the strip of the sections stay where they are, above the page
+ * on its way: left in the picture of the whole screen, they lay under the page while it
+ * moved. Their new state shows at once, the tapped section already marked. The strip has a
+ * name of its own: in the header's picture it would be stretched with the header's box.
+ */
+/*
+ * Named only while a page moves: a named element is a backdrop root, and the glass bar of
+ * October 2026, named for good, saw nothing behind it to blur. The paper has no glass;
+ * naming it only for the move costs nothing and was kept.
+ */
+:root:active-view-transition .app-header {
+  view-transition-name: app-header;
+}
+@media (width < 40rem) {
+  :root:active-view-transition .app-header > .sections {
+    view-transition-name: app-tabbar;
+  }
+}
+::view-transition-group(app-header),
+::view-transition-group(app-tabbar) {
+  z-index: 3;
+  animation: none;
+}
+::view-transition-old(app-header),
+::view-transition-old(app-tabbar) {
+  display: none;
+}
+::view-transition-new(app-header),
+::view-transition-new(app-tabbar) {
+  animation: none;
+}
+/* Another section: dozens of times a day, so nearer and quicker, barely there. */
+::view-transition-new(.nav-tab-forward) {
+  animation: tab-from-right 200ms var(--ease-out) both;
+}
+::view-transition-new(.nav-tab-back) {
+  animation: tab-from-left 200ms var(--ease-out) both;
+}
+::view-transition-new(.nav-swap) {
+  animation: fade-in 200ms ease both;
+}
+@keyframes page-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(1.25rem);
+  }
+}
+@keyframes page-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-1.25rem);
+  }
+}
+@keyframes tab-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(0.6rem);
+  }
+}
+@keyframes tab-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-0.6rem);
+  }
+}
+/*
+ * On to the next meal: the meal's page is torn off like a sheet of a pad. It stays on top,
+ * turns from its upper corner and is pulled away, and the next one settles in underneath.
+ * Both at once in 240ms on the house's curve: on curves of its own, the next one coming
+ * 120ms late, it took 460ms on the step a week is planned with, up to fourteen times in a
+ * row (D20, audit, 24 November 2026).
+ */
+::view-transition-group(.note-off) {
+  z-index: 1;
+}
+::view-transition-old(.note-off) {
+  /* A sheet, not a pane of glass: what lies underneath does not show through it. */
+  background: var(--color-paper);
+  box-shadow: 0 18px 30px -18px rgb(35 33 29 / 0.45);
+  transform-origin: 100% 0;
+  animation: note-off 240ms var(--ease-out) both;
+}
+::view-transition-new(.note-on) {
+  transform-origin: 50% 0;
+  animation: note-on 240ms var(--ease-out) both;
+}
+@keyframes note-off {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-35%, 4%) rotate(-14deg);
+  }
+}
+/*
+ * From the welcome into the app, a moment that happens once per device and is meant to be
+ * seen. The welcome lifts off the moment a button is tapped (`.welcome-leaving`, a class:
+ * React runs no exit transition for a page Next.js leaves), and the app comes in under it
+ * in two parts, 60ms apart: the header with the sections drops into place, the page rises.
+ * The header gets its entrance only during this transition (`willkommen`), so no other
+ * navigation moves it.
+ */
+.welcome-leaving {
+  pointer-events: none;
+  animation: welcome-out 360ms var(--ease-drawer) forwards;
+}
+@keyframes welcome-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2.5rem) scale(0.98);
+  }
+}
+/* What is left of the welcome has lifted off already: it goes at once. */
+:root:active-view-transition-type(willkommen)::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+:root:active-view-transition-type(willkommen)::view-transition-new(app-header) {
+  animation: app-header-in 380ms var(--ease-out) both;
+}
+:root:active-view-transition-type(willkommen)::view-transition-new(app-tabbar) {
+  animation: app-tabbar-in 380ms var(--ease-out) 120ms both;
+}
+::view-transition-new(.app-in) {
+  animation: app-in 420ms var(--ease-out) 60ms both;
+}
+@keyframes app-header-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+@keyframes app-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+}
+@keyframes app-tabbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes note-on {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.985);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-leaving {
+    animation: fade-out 200ms ease forwards;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+  /* From page to page the new one still fades in: less motion is not none. */
+  ::view-transition-old(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-old(.nav-swap),
+  ::view-transition-old(.nav-tab-forward),
+  ::view-transition-old(.nav-tab-back),
+  ::view-transition-old(.note-off) {
+    display: none;
+  }
+  ::view-transition-new(.nav-forward),
+  ::view-transition-new(.nav-back),
+  ::view-transition-new(.nav-swap),
+  ::view-transition-new(.nav-tab-forward),
+  ::view-transition-new(.nav-tab-back) {
+    animation: fade-in 180ms ease both !important;
+  }
+  /* The next meal's page fades in where the torn one stood, without travel (D18, audit, 24
+     November 2026): it was a cut. */
+  ::view-transition-new(.note-on) {
+    animation: fade-in 160ms ease both !important;
+  }
+  main > *,
+  .page > *,
+  .zoom-in {
+    animation: none;
+  }
+  /* Less motion is not none: what comes and goes still fades, it only does not travel. */
+  .store-view[open],
+  .cook-view[open],
+  .note-drawer[open],
+  .note-drawer[open]::backdrop,
+  details[open] > :not(summary),
+  .stamp-pressed {
+    animation: fade-in 160ms ease both;
+  }
+  .store-view.going,
+  .note-drawer.going {
+    animation: fade-out 160ms ease both;
+  }
+  .offline-bar,
+  .selection-bar {
+    transition: opacity 160ms ease;
+  }
+  .cook-timer[data-done] {
+    animation: none;
+  }
+  .heart:disabled[data-on="true"] > svg {
+    transform: none;
+  }
+  .lift,
+  .tickbox > svg path {
+    transition: none !important;
+  }
+}
+
+details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+/*
+ * A recipe's steps are folded away on a phone, where the household cooks from the book. On an
+ * iPad they stand open beside the ingredients: the fold's content is shown whether it is open
+ * or not (`::details-content`, Safari 18.4 and Chrome 131 on), and its toggle is left out. A
+ * tap on the heading still opens the fold, and so changes nothing to see.
+ */
+@media (width >= 46rem) and (height >= 30rem) {
+  .steps-beside::details-content {
+    content-visibility: visible;
+  }
+  .steps-beside > summary {
+    cursor: default;
+  }
+  .steps-beside > summary .fold-toggle {
+    display: none;
+  }
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+ * A phone held across: the app is made for a phone held upright, and an iPhone cannot be
+ * told to stay so. While it is held across, everything else is out of sight, the open
+ * sheets and dialogs too, and comes back as it was once it is upright again. Asked of the
+ * screen: low and touched, which an iPad either way and a desktop window never are.
+ */
+.turn-upright {
+  display: none;
+}
+@media (orientation: landscape) and (height < 30rem) and (pointer: coarse) {
+  body > :not(.turn-upright),
+  dialog,
+  [popover] {
+    display: none !important;
+  }
+  .turn-upright {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    text-align: center;
+  }
+}
+.turn-upright-phone {
+  width: 3.5rem;
+  height: 3.5rem;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* On paper: black on white, nothing that only makes sense on a screen. */
+@media print {
+  html {
+    font-size: 12pt;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  /*
+   * On paper a note keeps the look of its PDF and nothing more: the ruled lines, drawn
+   * faint, no holes, no sheet, no shadow, no margin line. The page size comes from
+   * `printRules` (`src/lib/note-paper.ts`), the same size the PDF has.
+   */
+  .sheet {
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .sheet-holes {
+    display: none;
+  }
+  .ruled {
+    background: none;
+  }
+  .ruled > li {
+    border: 0;
+    border-bottom: 0.4pt solid #c7c7c7;
+  }
+  details > summary {
+    cursor: auto;
+  }
+  @page {
+    margin: 15mm;
+  }
+}

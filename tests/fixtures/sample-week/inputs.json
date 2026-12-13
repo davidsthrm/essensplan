@@ -1,0 +1,51 @@
+{
+  "description": "Everything besides the plan and the recipes that the reference list depends on. Invented with the week.",
+  "householdServings": 4,
+  "shoppingDate": "2026-10-12",
+  "noRecipe": {
+    "description": "Meals that never have a recipe. They produce no list lines.",
+    "meals": ["Abendbrot"]
+  },
+  "recipePending": {
+    "description": "Dishes whose recipe the household will add later. Until then they produce no list lines.",
+    "meals": [
+      "Tomatensalat",
+      "Nudeln mit Pesto",
+      "Wurstsalat",
+      "Garnelenpfanne",
+      "Kartoffelsuppe",
+      "Toast Hawaii",
+      "Apfelkuchen"
+    ]
+  },
+  "freeEntries": {
+    "description": "Lines on the reference list that belong to no recipe. The household adds them by hand.",
+    "lines": ["kl. Tomaten", "Bananen", "H-Sahne", "Butter", "Milch", "Brot"]
+  },
+  "pendingLines": {
+    "description": "Lines on the reference list that will come from a recipe that is still pending. The meal named is the one they are for.",
+    "lines": {
+      "8 Tomaten": "Tomatensalat",
+      "Pesto": "Nudeln mit Pesto",
+      "Gewürzgurken": "Wurstsalat",
+      "Lyoner": "Wurstsalat",
+      "2x Garnelen": "Garnelenpfanne",
+      "Toast": "Toast Hawaii",
+      "Ananas-Dose": "Toast Hawaii",
+      "Gouda-Scheiben": "Toast Hawaii",
+      "10 Eier": "Apfelkuchen"
+    }
+  },
+  "atHome": {
+    "description": "Ticked in the 'Haben wir schon?' step, on top of the pantry staples that are pre-ticked: the recipes need these and the reference list does not have them.",
+    "ingredients": [
+      { "name": "rote Linsen", "for": "Linsencurry" },
+      { "name": "Kartoffeln", "for": "Linsencurry" },
+      { "name": "Thymian", "for": "Hähnchen" }
+    ]
+  },
+  "boughtLater": {
+    "description": "Needed on Sunday and too fresh to buy on Monday. Expected in the 'buy later' section, not on the Monday list.",
+    "ingredients": ["Champignons", "Hähnchenschenkel", "Kräuterseitlinge"]
+  }
+}
