@@ -94,10 +94,32 @@ The browser tests (`npm run e2e`) need a second project of their own, never the 
 its login there ([DEPLOYMENT.md](DEPLOYMENT.md#the-tests-project)). `npm run e2e:production`
 runs the smoke test against a deployment: set `E2E_BASE_URL` to it.
 
+## Commands
+
+| Task                                                                      | Command                                               |
+| ------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Dev server                                                                | `npm run dev`                                         |
+| Unit tests (domain, schema, acceptance)                                   | `npm test`                                            |
+| One test file                                                             | `npm test -- src/domain/units.test.ts`                |
+| Typecheck, lint, format                                                   | `npm run typecheck`, `npm run lint`, `npm run format` |
+| Print the sample week's list and compare it with its reference list       | `npm run sample-week`                                 |
+| Regenerate `supabase/seed.sql` from `supabase/seed/*.ts`                  | `npm run seed:build`                                  |
+| Check the Supabase project in `.env.local`                                | `npm run db:check`                                    |
+| Apply new migrations to that project                                      | `npx supabase db push`                                |
+| Regenerate the database types after a migration                           | `npm run db:types`                                    |
+| Browser tests against the tests' own project                              | `npm run e2e`                                         |
+| Create or remove the test household and its login                         | `npm run e2e:setup`, `npm run e2e:teardown`           |
+| Read recipe photos without touching the database (calls the API)          | `npm run import:photo -- <photo> --book "..."`        |
+| Measure a model on the five fixture recipes (calls the API)               | `npm run import:eval`                                 |
+| Measure the second check pass with planted mistakes (calls the API)       | `npm run import:eval-verify`                          |
+| Measure reading steps alone (calls the API)                               | `npm run import:eval-steps`                           |
+| Describe a household's recipes with tags (calls the API)                  | `npm run import:tag-recipes -- "<household>"`         |
+| Turn stored page photos upright and cut out each recipe (calls the API)   | `npm run import:frame-photos -- "<household>"`        |
+| Steps for imported recipes, a dry run with the cost first (calls the API) | `npm run import:fill-steps -- "<household>"`          |
+
 ## What needs an Anthropic API key
 
-Reading recipes from photos or text, and every `import:*` and `library:*` script that says
-"calls the API" in [../CLAUDE.md](../CLAUDE.md#commands). Set `ANTHROPIC_API_KEY`,
+Reading recipes from photos or text, and every script above that says "calls the API". Set `ANTHROPIC_API_KEY`,
 `ANTHROPIC_EXTRACT_MODEL` and `ANTHROPIC_VERIFY_MODEL` in `.env.local`. The measurement
 scripts (`import:eval*`) need photos of the five fixture recipes
 (`tests/fixtures/sample-week/recipes.json`): print them, photograph them and put the photos in
@@ -109,8 +131,7 @@ One file per topic in `docs/`: [ARCHITECTURE](ARCHITECTURE.md), [DESIGN](DESIGN.
 [PLANNING](PLANNING.md), [RECIPES](RECIPES.md), [SHOPPING](SHOPPING.md),
 [IMPORT](IMPORT.md), [DEVELOPMENT](DEVELOPMENT.md), [DEPLOYMENT](DEPLOYMENT.md),
 [HISTORY](HISTORY.md), [STATUS](STATUS.md), and [FAMILIE](FAMILIE.md), the guide for a new
-member of a household, in German. [CLAUDE.md](../CLAUDE.md) holds the commands and the
-rules the work follows.
+member of a household, in German.
 
 ## README images
 
