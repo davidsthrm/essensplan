@@ -26,4 +26,5 @@ second pass. The app itself is in German.
 
 <sub>a public copy with a placeholder household<br>
 next.js 16, typescript, supabase, tailwind, claude api, vitest, playwright<br>
-bring your own supabase and anthropic keys, see [docs/dev.md](docs/dev.md)</sub>
+bring your own supabase and anthropic keys, see [docs/dev.md](docs/dev.md)<br>
+map data © OpenStreetMap contributors, font OFL, details in [NOTICE.md](NOTICE.md)</sub>
